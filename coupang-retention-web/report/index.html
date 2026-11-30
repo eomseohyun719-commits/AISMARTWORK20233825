@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko" data-root="../" data-page="ebook">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-BOOK | 배송기사 이탈 예측 및 맞춤형 리텐션 전략 보고서</title>
+<meta name="description" content="Coupang Logistics — Executive Strategy Report (Web E-book)">
+<meta name="theme-color" content="#080B12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080B12'/%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='none' stroke='%23E31837' stroke-width='2.5'/%3E%3Cpath d='M10 22V10h5.5a4 4 0 0 1 0 8H10' fill='none' stroke='%23F4F6FA' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  body { overflow: hidden; height: 100dvh; display: flex; flex-direction: column; }
+  body.fs #site-header-slot { display: none; }
+  .ebook-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #pageSlider {
+    width: clamp(90px, 16vw, 210px);
+    accent-color: #E31837;
+    cursor: pointer;
+    height: 6px;
+  }
+  .back-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05);
+    font-size: 12px;
+    font-weight: 600;
+    color: #dbe6ff;
+    white-space: nowrap;
+  }
+  .back-pill:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  @media (max-width: 640px) {
+    #pageSlider { display: none; }
+    .back-pill span { display: none; }
+  }
+</style>
+</head>
+<body class="sb-open">
+
+<div id="site-header-slot"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="1.5"/><path d="M9 9h6M9 13h6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+  </defs>
+</svg>
+
+<div class="ebook-shell">
+  <header id="topbar">
+    <button class="ib" id="btnSidebar" data-i18n-title="toc" aria-label="목차"><svg><use href="#i-sidebar"/></svg></button>
+    <a class="back-pill" href="../index.html" title="메인으로 복귀">← <span>메인</span></a>
+    <h1 id="bookTitle" class="title" data-i18n="title">배송기사 이탈 예측 및 맞춤형 리텐션 전략 보고서</h1>
+    <nav class="tools">
+      <button class="ib" id="btnSearch" data-i18n-title="search"><svg><use href="#i-search"/></svg></button>
+      <button class="ib" id="btnBookmarks" data-i18n-title="bookmarks"><svg><use href="#i-bookmark"/></svg></button>
+      <span class="sep"></span>
+      <button class="ib" id="btnZoomOut" data-i18n-title="zoomOut"><svg><use href="#i-zoom-out"/></svg></button>
+      <button class="zoomval" id="zoomVal" data-i18n-title="resetZoom">100%</button>
+      <button class="ib" id="btnZoomIn" data-i18n-title="zoomIn"><svg><use href="#i-zoom-in"/></svg></button>
+      <button class="ib hide-sm" id="btnFit" data-i18n-title="fit"><svg><use href="#i-fit"/></svg></button>
+      <span class="sep hide-sm"></span>
+      <button class="ib" id="btnFull" data-i18n-title="fullscreen"><svg><use href="#i-expand"/></svg></button>
+      <button class="lang" id="btnLang" data-i18n-title="langSwitch"><svg><use href="#i-globe"/></svg><span id="langLabel">EN</span></button>
+    </nav>
+  </header>
+
+  <div id="app">
+    <aside id="sidebar" aria-label="Table of contents">
+      <div class="tabs">
+        <button class="tab on" data-tab="toc" data-i18n="toc">목차</button>
+        <button class="tab" data-tab="thumbs" data-i18n="thumbs">미리보기</button>
+        <button class="ib sm" id="btnSidebarClose" data-i18n-title="close"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div class="tabpane on" id="paneToc"><ul id="tocList"></ul></div>
+      <div class="tabpane" id="paneThumbs"><div id="thumbList"></div></div>
+    </aside>
+    <div id="backdrop"></div>
+
+    <main id="stage">
+      <div id="viewport">
+        <div id="bookbox"><div id="book"></div></div>
+        <div id="shield"></div>
+        <button class="side prev" id="sidePrev" data-i18n-title="prev"><svg><use href="#i-left"/></svg></button>
+        <button class="side next" id="sideNext" data-i18n-title="next"><svg><use href="#i-right"/></svg></button>
+      </div>
+
+      <section class="popover" id="searchPanel" hidden>
+        <div class="pop-head">
+          <input id="searchInput" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="검색어를 입력하세요">
+          <button class="ib sm" id="searchPrev" data-i18n-title="prev"><svg><use href="#i-up"/></svg></button>
+          <button class="ib sm" id="searchNext" data-i18n-title="next"><svg><use href="#i-down"/></svg></button>
+          <button class="ib sm" id="searchClose" data-i18n-title="close"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div class="pop-meta" id="searchMeta"></div>
+        <ul class="results" id="searchResults"></ul>
+      </section>
+
+      <section class="popover" id="bmPanel" hidden>
+        <div class="pop-head">
+          <strong data-i18n="bookmarks">북마크</strong>
+          <button class="ib sm" id="bmClose" data-i18n-title="close"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <button class="primary" id="bmToggle"></button>
+        <ul class="results" id="bmList"></ul>
+      </section>
+    </main>
+  </div>
+
+  <footer id="bottombar">
+    <button class="ib" id="btnPrev" data-i18n-title="prev"><svg><use href="#i-left"/></svg></button>
+    <div class="pager">
+      <input id="pageInput" type="text" inputmode="numeric" autocomplete="off" aria-label="Page number">
+      <span id="pageTotal">/ 0</span>
+    </div>
+    <button class="ib" id="btnNext" data-i18n-title="next"><svg><use href="#i-right"/></svg></button>
+    <input id="pageSlider" type="range" min="0" max="15" value="0" aria-label="페이지 이동 슬라이더">
+    <div class="progress" aria-live="polite">
+      <div class="bar" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="progressFill"></i></div>
+      <span class="pct"><span class="plabel" data-i18n="progress">읽기 진행률</span> <b id="progressPct">0%</b></span>
+    </div>
+  </footer>
+</div>
+
+<div id="loading" class="overlay">
+  <div class="box"><div class="spinner"></div><p id="loadingMsg" data-i18n="loading">전자책을 준비하는 중입니다…</p></div>
+</div>
+<div id="errorBox" class="overlay" hidden>
+  <div class="box"><p id="errorMsg"></p><button class="primary" id="errorRetry" data-i18n="retry">다시 시도</button></div>
+</div>
+<div id="resume" class="overlay" hidden>
+  <div class="box">
+    <h2 data-i18n="resumeTitle">이어 읽기</h2>
+    <p id="resumeMsg"></p>
+    <div class="row">
+      <button class="primary" id="resumeYes" data-i18n="resumeYes">이어 읽기</button>
+      <button class="ghost" id="resumeNo" data-i18n="resumeNo">처음부터</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:2rem;color:#fff">이 전자책을 보려면 JavaScript가 필요합니다. / JavaScript is required.</p></noscript>
+
+<script src="../assets/js/audio-player.js"></script>
+<script src="../assets/js/layout.js"></script>
+<script src="libraries/pdf.min.js"></script>
+<script src="libraries/page-flip.browser.js"></script>
+<script src="assets/js/toc-data.js"></script>
+<script src="assets/js/language.js"></script>
+<script src="assets/js/bookmark.js"></script>
+<script src="assets/js/ebook.js"></script>
+<script src="assets/js/search.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

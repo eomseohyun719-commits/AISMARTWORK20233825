@@ -1,0 +1,48 @@
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/assets/audio/*"
+  [headers.values]
+    Content-Type = "audio/wav"
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/report/assets/pdf/*"
+  [headers.values]
+    Content-Type = "application/pdf"
+    Cache-Control = "public, max-age=3600"
+    X-Robots-Tag = "noarchive"
+
+[[headers]]
+  for = "/report/libraries/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Clean trailing-slash canonical redirects so relative paths resolve reliably
+[[redirects]]
+  from = "/report"
+  to = "/report/"
+  status = 301
+
+[[redirects]]
+  from = "/motion"
+  to = "/motion/"
+  status = 301
+
+[[redirects]]
+  from = "/analysis"
+  to = "/analysis/"
+  status = 301
+
+[[redirects]]
+  from = "/about"
+  to = "/about/"
+  status = 301
