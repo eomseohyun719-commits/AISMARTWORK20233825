@@ -94,7 +94,7 @@
               '<ul class="footer-links">' +
                 '<li>데이터: P3_driver_attrition.csv (가상 분석 데이터)</li>' +
                 '<li>E-book 엔진: PDF.js (Apache-2.0) · StPageFlip (MIT)</li>' +
-                '<li>배경음악: 프로젝트 오리지널 앰비언트 (ambient-bg.wav)</li>' +
+                '<li>배경음악: Serene Breeze - Relaxing Piano Music (MP3)</li>' +
                 '<li>표지 그래픽: 프로젝트 자체 제작 (cover.png)</li>' +
               '</ul>' +
             '</div>' +

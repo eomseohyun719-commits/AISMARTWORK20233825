@@ -9,9 +9,15 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
-  for = "/assets/audio/*"
+  for = "/assets/audio/*.wav"
   [headers.values]
     Content-Type = "audio/wav"
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/assets/audio/*.mp3"
+  [headers.values]
+    Content-Type = "audio/mpeg"
     Cache-Control = "public, max-age=86400"
 
 [[headers]]

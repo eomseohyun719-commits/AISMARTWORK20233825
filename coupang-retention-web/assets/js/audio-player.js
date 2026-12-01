@@ -35,7 +35,7 @@
     } catch (e) { /* ignore */ }
   }
 
-  var audio = new Audio(rootPrefix + 'assets/audio/ambient-bg.wav');
+ var audio = new Audio(rootPrefix + 'assets/audio/clavier-music-serene-breeze-relaxing-piano-music-305879.mp3');
   audio.loop = true;
   audio.preload = 'auto';
   audio.volume = state.muted ? 0 : state.volume;
