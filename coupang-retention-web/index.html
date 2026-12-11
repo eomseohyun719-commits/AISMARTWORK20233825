@@ -1,714 +1,136 @@
 <!DOCTYPE html>
-<html lang="ko" data-root="" data-page="home">
+<html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>쿠팡 배송기사 이탈 예측 및 맞춤형 리텐션 전략 | Executive Report</title>
-  <meta name="description" content="배송기사 이탈 문제를 데이터로 진단하고 맞춤형 리텐션 전략과 예산 최적화를 제안하는 기업형 분석 보고 웹사이트">
-  <meta name="theme-color" content="#080B12">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080B12'/%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='none' stroke='%23E31837' stroke-width='2.5'/%3E%3Cpath d='M10 22V10h5.5a4 4 0 0 1 0 8H10' fill='none' stroke='%23F4F6FA' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/css/tokens.css">
-  <link rel="stylesheet" href="assets/css/global.css">
-  <link rel="stylesheet" href="assets/css/charts.css">
-  <style>
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding: 88px 0 76px;
-      background:
-        radial-gradient(880px 460px at 78% 18%, rgba(76, 141, 255, 0.14), transparent 65%),
-        radial-gradient(640px 420px at 14% 20%, rgba(227, 24, 55, 0.12), transparent 62%),
-        linear-gradient(180deg, #080B12 0%, #0B111C 100%);
-    }
-
-    .hero-grid-bg {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(76, 141, 255, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(76, 141, 255, 0.055) 1px, transparent 1px);
-      background-size: 64px 64px;
-      mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
-      pointer-events: none;
-    }
-
-    .hero-accent-line {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent-red) 35%, var(--accent-blue) 70%, transparent);
-      opacity: 0.85;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      max-width: 900px;
-    }
-
-    .hero-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(227, 24, 55, 0.12);
-      border: 1px solid rgba(227, 24, 55, 0.34);
-      color: #FF8C9E;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-bottom: 24px;
-    }
-
-    .hero-tag-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-red);
-      box-shadow: 0 0 10px var(--accent-red);
-    }
-
-    .hero-title {
-      margin: 0 0 20px;
-      font-size: clamp(32px, 5vw, 56px);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      color: var(--text-primary);
-    }
-
-    .hero-title .accent {
-      background: linear-gradient(95deg, #FFFFFF 20%, #8AB6FF 75%, #FF6B81 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero-slogan {
-      margin: 0 0 18px;
-      padding-left: 18px;
-      border-left: 3px solid var(--accent-red);
-      font-size: clamp(18px, 2.2vw, 23px);
-      font-weight: 700;
-      line-height: 1.48;
-      color: #E5ECF8;
-    }
-
-    .hero-desc {
-      margin: 0 0 32px;
-      max-width: 700px;
-      font-size: 15.5px;
-      color: var(--text-secondary);
-      line-height: 1.75;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 44px;
-    }
-
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      padding-top: 28px;
-      border-top: 1px solid rgba(38, 49, 66, 0.8);
-    }
-
-    .hm-item {
-      background: rgba(16, 23, 34, 0.72);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-    }
-
-    .hm-item small {
-      display: block;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
-
-    .hm-item strong {
-      font-size: 22px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-    }
-
-    .hm-item.is-red strong { color: #FF647B; }
-    .hm-item.is-blue strong { color: #7EB0FF; }
-
-    /* Method Flow */
-    .pipeline {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .step-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      position: relative;
-    }
-
-    .step-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--accent-blue-soft);
-      color: #8AB6FF;
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 14px;
-    }
-
-    .step-card h3 {
-      margin: 0 0 8px;
-      font-size: 16.5px;
-      font-weight: 700;
-    }
-
-    .step-card p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.65;
-    }
-
-    .field-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 24px;
-    }
-
-    .chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
-
-    /* Problem Split */
-    .stat-compare {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin-top: 20px;
-    }
-
-    .stat-box {
-      padding: 22px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .stat-box.alert { border-color: rgba(227, 24, 55, 0.4); background: linear-gradient(155deg, rgba(227, 24, 55, 0.1), var(--bg-panel)); }
-
-    .stat-box .big-num {
-      font-size: 38px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-      margin: 6px 0 8px;
-    }
-
-    .stat-box.alert .big-num { color: #FF5D73; }
-
-    /* Policy & Roadmap Cards */
-    .policy-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .policy-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .policy-id {
-      font-size: 12px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--accent-red-soft);
-      color: #FF7C8F;
-    }
-
-    .policy-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      padding-top: 8px;
-      border-top: 1px solid rgba(38, 49, 66, 0.7);
-    }
-
-    /* Deliverable Spotlight Cards */
-    .spotlight-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-    }
-
-    .spotlight-card {
-      display: grid;
-      grid-template-columns: 180px 1fr;
-      gap: 22px;
-      background: linear-gradient(155deg, var(--bg-panel), var(--bg-surface));
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-xl);
-      padding: 26px;
-      align-items: center;
-      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
-    }
-
-    .spotlight-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent-red);
-      box-shadow: var(--shadow-card);
-    }
-
-    .spotlight-card.is-motion:hover { border-color: var(--accent-blue); }
-
-    .spotlight-thumb {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      border: 1px solid var(--border-strong);
-      background: #060A13;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .spotlight-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .motion-preview {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: var(--radius-md);
-      background: radial-gradient(circle at 50% 35%, #16346F 0%, #080E1E 75%);
-      border: 1px solid rgba(76, 141, 255, 0.4);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 16px;
-      text-align: center;
-    }
-
-    .motion-play-ring {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: var(--accent-red);
-      display: grid;
-      place-items: center;
-      color: #fff;
-      box-shadow: 0 0 28px rgba(227, 24, 55, 0.55);
-    }
-
-    .spotlight-kicker {
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: var(--accent-red);
-      margin-bottom: 6px;
-    }
-
-    .spotlight-card.is-motion .spotlight-kicker { color: var(--accent-blue); }
-
-    .spotlight-body h3 {
-      margin: 0 0 10px;
-      font-size: 21px;
-      font-weight: 800;
-      line-height: 1.3;
-    }
-
-    .spotlight-body p {
-      margin: 0 0 16px;
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.65;
-    }
-
-    @media (max-width: 1024px) {
-      .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .spotlight-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 640px) {
-      .hero { padding: 56px 0 48px; }
-      .hero-metrics, .pipeline, .stat-compare { grid-template-columns: 1fr; }
-      .spotlight-card { grid-template-columns: 1fr; }
-      .spotlight-thumb, .motion-preview { aspect-ratio: 16 / 10; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>배송기사 이탈 예측 및 맞춤형 리텐션 전략 보고서</title>
+<meta name="description" content="Coupang Logistics — Executive Strategy Report (Web E-book)">
+<meta name="theme-color" content="#0a1a3f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1a3f'/%3E%3Cpath d='M9 8h11a3 3 0 0 1 3 3v13H12a3 3 0 0 1-3-3z' fill='%23f97316'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
-  <div id="site-header-slot"></div>
+<body class="sb-open">
 
-  <main>
-    <!-- 1. HERO SECTION -->
-    <section class="hero">
-      <div class="hero-accent-line" aria-hidden="true"></div>
-      <div class="hero-grid-bg" aria-hidden="true"></div>
-      <div class="container hero-content">
-        <div class="hero-tag">
-          <span class="hero-tag-dot" aria-hidden="true"></span>
-          <span>Executive Retention Analytics · Portfolio Project</span>
-        </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="1.5"/><path d="M9 9h6M9 13h6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+  </defs>
+</svg>
 
-        <h1 class="hero-title">
-          쿠팡 배송기사 이탈 예측 및<br>
-          <span class="accent">맞춤형 리텐션 전략</span>
-        </h1>
+<header id="topbar">
+  <button class="ib" id="btnSidebar" data-i18n-title="toc" aria-label="목차"><svg><use href="#i-sidebar"/></svg></button>
+  <h1 id="bookTitle" class="title" data-i18n="title">배송기사 이탈 예측 및 맞춤형 리텐션 전략 보고서</h1>
+  <nav class="tools">
+    <button class="ib" id="btnSearch" data-i18n-title="search"><svg><use href="#i-search"/></svg></button>
+    <button class="ib" id="btnBookmarks" data-i18n-title="bookmarks"><svg><use href="#i-bookmark"/></svg></button>
+    <span class="sep"></span>
+    <button class="ib" id="btnZoomOut" data-i18n-title="zoomOut"><svg><use href="#i-zoom-out"/></svg></button>
+    <button class="zoomval" id="zoomVal" data-i18n-title="resetZoom">100%</button>
+    <button class="ib" id="btnZoomIn" data-i18n-title="zoomIn"><svg><use href="#i-zoom-in"/></svg></button>
+    <button class="ib hide-sm" id="btnFit" data-i18n-title="fit"><svg><use href="#i-fit"/></svg></button>
+    <span class="sep hide-sm"></span>
+    <button class="ib" id="btnFull" data-i18n-title="fullscreen"><svg><use href="#i-expand"/></svg></button>
+  </nav>
+</header>
 
-        <p class="hero-slogan">
-          이탈을 예측하는 데서 끝나지 않는다.<br>
-          이탈의 원인을 이해하고, 지속 가능한 근무 환경을 설계한다.
-        </p>
+<div id="app">
+  <aside id="sidebar" aria-label="Table of contents">
+    <div class="tabs">
+      <button class="tab on" data-tab="toc" data-i18n="toc">목차</button>
+      <button class="tab" data-tab="thumbs" data-i18n="thumbs">미리보기</button>
+      <button class="ib sm" id="btnSidebarClose" data-i18n-title="close"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="tabpane on" id="paneToc"><ul id="tocList"></ul></div>
+    <div class="tabpane" id="paneThumbs"><div id="thumbList"></div></div>
+  </aside>
+  <div id="backdrop"></div>
 
-        <p class="hero-desc">
-          3,000명의 배송기사 데이터를 기반으로 이탈 위험군을 선제 탐지하고, 선형 SHAP 요인 분해와 정수계획법(MILP) 예산 최적화를 결합해 한정된 자원으로 최대의 리텐션 효과를 내는 실행 전략을 제안합니다.
-        </p>
+  <main id="stage">
+    <div id="viewport">
+      <div id="bookbox"><div id="book"></div></div>
+      <div id="shield"></div>
+      <button class="side prev" id="sidePrev" data-i18n-title="prev"><svg><use href="#i-left"/></svg></button>
+      <button class="side next" id="sideNext" data-i18n-title="next"><svg><use href="#i-right"/></svg></button>
+    </div>
 
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#findings">분석 결과 보기</a>
-          <a class="btn btn-secondary" href="report/index.html">분석 보고서 E-BOOK</a>
-          <a class="btn btn-ghost" href="motion/index.html">1분 MOTION 브리핑 ▶</a>
-        </div>
-
-        <div class="hero-metrics">
-          <div class="hm-item">
-            <small>분석 표본 · 관측값</small>
-            <strong>3,000명 <span style="font-size:13px;font-weight:600;color:var(--text-secondary)">(17개 변수)</span></strong>
-          </div>
-          <div class="hm-item is-red">
-            <small>6개월 이탈률 · 관측값</small>
-            <strong>27.53% <span style="font-size:13px;font-weight:600;color:var(--text-secondary)">(826명)</span></strong>
-          </div>
-          <div class="hm-item is-blue">
-            <small>상위 10% 적중률 · 모델 예측</small>
-            <strong>78.33% <span style="font-size:13px;font-weight:600;color:var(--text-secondary)">(Lift 2.85x)</span></strong>
-          </div>
-          <div class="hm-item is-red">
-            <small>최적 예산 ROI · 비용 가정</small>
-            <strong>+111.6% <span style="font-size:13px;font-weight:600;color:var(--text-secondary)">(1.56억 투자)</span></strong>
-          </div>
-        </div>
+    <section class="popover" id="searchPanel" hidden>
+      <div class="pop-head">
+        <input id="searchInput" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="검색어를 입력하세요">
+        <button class="ib sm" id="searchPrev" data-i18n-title="prev"><svg><use href="#i-up"/></svg></button>
+        <button class="ib sm" id="searchNext" data-i18n-title="next"><svg><use href="#i-down"/></svg></button>
+        <button class="ib sm" id="searchClose" data-i18n-title="close"><svg><use href="#i-x"/></svg></button>
       </div>
+      <div class="pop-meta" id="searchMeta"></div>
+      <ul class="results" id="searchResults"></ul>
     </section>
 
-    <!-- 2. PROBLEM STATEMENT -->
-    <section class="section section-alt reveal" id="problem">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow">01 · Problem Statement</div>
-          <h2 class="section-title">모든 기사가 같은 이유로 떠나지 않는다</h2>
-          <p class="section-desc">
-            물류 운영의 안정성은 숙련된 배송 인력의 유지에 달려 있습니다. 단순 전체 이탈률(27.53%)만으로는 현장의 문제를 해결할 수 없으며, <b>누가, 어느 시점에, 어떤 부담으로 이탈하는지</b> 구조적 원인을 진단해야 합니다.
-          </p>
-        </div>
-
-        <div class="stat-compare">
-          <div class="stat-box alert">
-            <span class="badge badge-obs">관측값 · 고용형태 격차</span>
-            <div class="big-num">37.51% <span style="font-size:18px;color:var(--text-secondary);font-weight:600">vs 직고용 20.30%</span></div>
-            <p style="margin:0;color:var(--text-secondary);font-size:14px;">
-              위탁 배송기사(1,261명 중 473명 이탈)는 직고용 기사(1,739명 중 353명 이탈) 대비 이탈률이 <b>+17.21%p</b> 높게 나타났으며, 모델이 선별한 상위 10% 고위험군(300명)의 <b>80.0%(240명)</b>를 차지했습니다.
-            </p>
-          </div>
-          <div class="stat-box alert">
-            <span class="badge badge-obs">관측값 · 입사 초기 90일 위기</span>
-            <div class="big-num">51.80% <span style="font-size:18px;color:var(--text-secondary);font-weight:600">위탁 신입(≤3개월) 이탈률</span></div>
-            <p style="margin:0;color:var(--text-secondary);font-size:14px;">
-              입사 3개월 이하 신입 전체 이탈률은 <b>36.62%</b>(119/325명)로 3개월 초과(26.43%)보다 +10.19%p 높습니다. 특히 위탁 신입은 2명 중 1명 이상(72/139명)이 초기 정착에 실패했습니다.
-            </p>
-          </div>
-        </div>
-
-        <div class="notice" style="margin-top:20px;">
-          <strong>데이터 범위 안내:</strong> 본 페이지의 모든 수치와 진단은 제공된 프로젝트 데이터(<code>P3_driver_attrition.csv</code>, 가상 데이터 3,000명)에 기반하며, 실제 쿠팡 내부 운영 현황을 대변하지 않습니다.
-        </div>
+    <section class="popover" id="bmPanel" hidden>
+      <div class="pop-head">
+        <strong data-i18n="bookmarks">북마크</strong>
+        <button class="ib sm" id="bmClose" data-i18n-title="close"><svg><use href="#i-x"/></svg></button>
       </div>
-    </section>
-
-    <!-- 3. DATA & METHODOLOGY -->
-    <section class="section reveal" id="methodology">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow">02 · Data &amp; Analytics Pipeline</div>
-          <h2 class="section-title">검증된 4단계 정량 분석 프레임워크</h2>
-          <p class="section-desc">
-            결측치·중복이 없는 3,000명 × 17개 변수 데이터를 기반으로 통계 검정, 머신러닝 예측, 개인별 요인 분해(SHAP), 정수계획법(MILP) 예산 최적화까지 일관된 단일 데이터 소스로 분석했습니다.
-          </p>
-        </div>
-
-        <div class="pipeline">
-          <article class="step-card">
-            <div class="step-num">01</div>
-            <h3>통계 검정 &amp; 교란 통제</h3>
-            <p>카이제곱 검정, Welch t-test, Benjamini-Hochberg FDR 보정 및 효과크기(Cohen's d)를 산출하고 월 소득의 심슨의 역설을 층화 검증했습니다.</p>
-          </article>
-          <article class="step-card">
-            <div class="step-num">02</div>
-            <h3>상위 10% 위험군 예측</h3>
-            <p>5-Fold 교차검증 및 OOF(Out-of-Fold) 평가로 상위 10% 적중률이 가장 높은 <b>로지스틱 회귀(balanced)</b>를 선정하고 default 보정 확률을 병행했습니다.</p>
-          </article>
-          <article class="step-card">
-            <div class="step-num">03</div>
-            <h3>개인별 이탈 요인 분해</h3>
-            <p>Permutation Importance와 선형 SHAP 기여도를 결합해 300명의 고위험 기사마다 개인별 핵심 위험요인 Top 3를 정량 분해했습니다.</p>
-          </article>
-          <article class="step-card">
-            <div class="step-num">04</div>
-            <h3>What-if &amp; MILP 최적화</h3>
-            <p>근무여건 개선 민감도를 측정한 뒤, <code>scipy.optimize.milp</code> 정수계획법으로 예산 구간별 순절감 극대화 정책 조합을 도출했습니다.</p>
-          </article>
-        </div>
-
-        <div class="field-chips" aria-label="분석 활용 주요 변수">
-          <span class="chip">고용 형태</span>
-          <span class="chip">연령</span>
-          <span class="chip">근속 개월</span>
-          <span class="chip">근무 권역</span>
-          <span class="chip">일평균 배송 건수</span>
-          <span class="chip">일평균 근무 시간</span>
-          <span class="chip">주당 휴무일</span>
-          <span class="chip">경로 난이도 (1~10)</span>
-          <span class="chip">야간 근무 비중</span>
-          <span class="chip">월 소득</span>
-          <span class="chip">성과급 비중</span>
-          <span class="chip">12개월 산재·부상</span>
-          <span class="chip">통근 시간</span>
-          <span class="chip">6개월 관리자 면담</span>
-          <span class="chip">직무 만족도 (1~5)</span>
-          <span class="chip" style="border-color:rgba(227,24,55,0.45);color:#FF8C9E;">타깃: 6개월 이내 이탈 여부</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. KEY FINDINGS (KPI + INTERACTIVE CHARTS) -->
-    <section class="section section-alt reveal" id="findings">
-      <div class="container">
-        <div class="section-head" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;max-width:none;">
-          <div style="max-width:720px;">
-            <div class="eyebrow">03 · Key Findings &amp; Visualizations</div>
-            <h2 class="section-title">핵심 분석 KPI 및 인터랙티브 시각화</h2>
-            <p class="section-desc">
-              모든 지표는 <b>관측값</b>, <b>모델 예측값</b>, <b>시뮬레이션</b>, <b>비용 가정</b>을 엄격히 구분해 표시합니다. 그래프 막대와 범례를 클릭하거나 마우스를 올려 세부 수치를 확인하세요.
-            </p>
-          </div>
-          <a class="btn btn-secondary" href="analysis/index.html">상세 분석표 전체 보기 →</a>
-        </div>
-
-        <div class="kpi-grid" id="home-kpi-grid" style="margin-bottom:28px;"></div>
-
-        <div class="charts-grid">
-          <div class="chart-card" id="chart-attrition"></div>
-          <div class="chart-card" id="chart-factors"></div>
-          <div class="chart-card" id="chart-whatif"></div>
-          <div class="chart-card" id="chart-budget"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. RETENTION STRATEGY -->
-    <section class="section reveal" id="strategy">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow">04 · Tailored Retention Strategy</div>
-          <h2 class="section-title">전액 일괄 투입보다 정밀한 선별 집중</h2>
-          <p class="section-desc">
-            상위 10%(300명)에게 권장 패키지를 100% 배정하면 총 <b>4억 4,005만원</b>이 소요되어 종합 ROI가 +1.2%(+511만원)에 그칩니다. 반면 MILP 최적화는 저비용·고효율 정책을 조합해 <b>1억 5,550만원</b>에서 순절감을 극대화합니다.
-          </p>
-        </div>
-
-        <div class="grid-3" id="home-policy-grid" style="margin-bottom:28px;"></div>
-
-        <div class="panel">
-          <h3 style="margin:0 0 14px;font-size:17px;">3단계 현장 실행 로드맵</h3>
-          <div class="grid-3">
-            <div>
-              <span class="badge badge-asm" style="margin-bottom:8px;">1단계 · 즉시 착수 (~4,400만원)</span>
-              <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">
-                <b>P4 관리자 1:1 면담(283명) + P7 신입 온보딩(3명)</b>을 우선 착수해 직접 채용·교육비(220만원/명)만으로도 +3,234.6만원 흑자(ROI +73.6%)와 위탁 신입 이탈 차단.
-              </p>
-            </div>
-            <div>
-              <span class="badge badge-pred" style="margin-bottom:8px;">2단계 · 최적 확장 (~15,550만원)</span>
-              <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">
-                고난도 노선 집중 기사 202명에게 <b>P3 경로 난이도 조정·재배치</b>를 결합해 종합 순절감 <b>+1억 7,347.3만원(ROI +111.6%)</b>의 경제적 최적점 달성.
-              </p>
-            </div>
-            <div>
-              <span class="badge badge-sim" style="margin-bottom:8px;">3단계 · 파일럿 검증 (P1·P2·P6)</span>
-              <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">
-                고비용 정책(휴무 확대·근무시간 단축·보상 안정화)은 산재·부상 다발자 및 최상위 위험군 대상 3개월 A/B 파일럿으로 실제 인과 효과를 검증한 뒤 확대.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. EXPECTED IMPACT & ETHICS -->
-    <section class="section section-alt reveal" id="impact">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow">05 · Expected Impact &amp; Governance</div>
-          <h2 class="section-title">기대효과 및 책임 있는 AI 활용 원칙</h2>
-          <p class="section-desc">
-            본 프로젝트의 경제성·이탈 방지 수치는 정책 시행 후 실측된 성과가 아니라, 비용 가정 및 결합 성공률 시나리오(감쇠 계수 0.85, 상한 45%)에 기반해 기대되는 효과입니다.
-          </p>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <span class="badge badge-asm" style="margin-bottom:10px;">기대효과 (가정 시나리오 기반)</span>
-            <h3 style="margin:0 0 10px;font-size:18px;">운영·재무적 기대 변화</h3>
-            <ul style="margin:0;padding-left:18px;color:var(--text-secondary);font-size:14px;display:flex;flex-direction:column;gap:8px;">
-              <li><b>위험군 조기 파악 지원:</b> 상위 10% 선별 시 무작위 대비 2.51~2.85배(Lift) 효율로 집중 관리 대상 발굴</li>
-              <li><b>신입 초기 이탈 완화:</b> 위탁 신입(51.80%) 대상 초기 90일 난이도 5.0 이하 배치 및 체크인 체계화</li>
-              <li><b>예산 배분 효율화:</b> 100% 일괄 배정(4.40억) 대비 64.7% 적은 예산(1.56억)으로 순절감 +1.73억원 기대</li>
-              <li><b>비관적 가정에서도 흑자 유지:</b> 효과 낮음(Low) 시나리오에서도 6,370만원 집행 시 +6,055만원(ROI +95.1%) 추정</li>
-            </ul>
-          </div>
-          <div class="card">
-            <span class="badge badge-obs" style="margin-bottom:10px;">윤리 및 한계 명시</span>
-            <h3 style="margin:0 0 10px;font-size:18px;">낙인 방지 및 인과추론 주의</h3>
-            <ul style="margin:0;padding-left:18px;color:var(--text-secondary);font-size:14px;display:flex;flex-direction:column;gap:8px;">
-              <li><b>지원 보조 원칙:</b> 이탈 위험 점수는 계약 해지나 감시·불이익의 근거가 아닌 <b>업무 경감·면담 지원</b> 용도로만 사용</li>
-              <li><b>고연령 보완 관리:</b> 50대 이상에서 예측 확률(24.38%)이 실제(28.72%)보다 다소 낮아 현장 면담 보완 필요</li>
-              <li><b>상관 vs 인과 구분:</b> What-if 민감도는 모델 내 연관성 변화이며, 실제 정책 효과는 파일럿 검증이 필수</li>
-              <li><b>가상 데이터 한계:</b> <code>P3_driver_attrition.csv</code> 기반 포트폴리오 분석이며 실무 원가 치환 가능 구조</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. DELIVERABLES SPOTLIGHT (E-BOOK & MOTION) -->
-    <section class="section reveal" id="deliverables">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow">06 · Interactive Deliverables</div>
-          <h2 class="section-title">보고서 E-book &amp; 1분 Motion Effect 바로가기</h2>
-          <p class="section-desc">
-            전체 임원 보고서 원문(한국어 15쪽 · 영어 17쪽)을 책처럼 넘겨 읽거나, 6개 장면으로 구성된 인터랙티브 모션 브리핑을 즉시 재생할 수 있습니다.
-          </p>
-        </div>
-
-        <div class="spotlight-grid">
-          <article class="spotlight-card">
-            <div class="spotlight-thumb">
-              <img src="assets/images/cover.png" alt="배송기사 이탈 예측 및 맞춤형 리텐션 전략 보고서 표지">
-            </div>
-            <div class="spotlight-body">
-              <div class="spotlight-kicker">READ THE REPORT</div>
-              <h3>분석 보고서 E-BOOK</h3>
-              <p>실제 책장 넘김(StPageFlip), PDF.js 고해상도 렌더링, 목차·미리보기 썸네일, 본문 검색, 북마크, 페이지 슬라이더, 한국어/영어 전환을 지원합니다.</p>
-              <a class="btn btn-primary" href="report/index.html">E-BOOK 열기 →</a>
-            </div>
-          </article>
-
-          <article class="spotlight-card is-motion">
-            <div class="motion-preview">
-              <div class="motion-play-ring" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              </div>
-              <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;color:#7DD3FC;">SCENE 01 — 06</div>
-              <div style="font-size:14px;font-weight:700;color:#fff;">1920×1080 FHD<br>임원 보고 모션</div>
-            </div>
-            <div class="spotlight-body">
-              <div class="spotlight-kicker">WATCH THE STRATEGY</div>
-              <h3>1분 Motion Effect 브리핑</h3>
-              <p>6개 핵심 장면을 자동 순차 재생하거나 원하는 장면으로 즉시 이동할 수 있으며, 하단 스크립트 동기화와 한국어 음성 내레이션(TTS)을 함께 제공합니다.</p>
-              <a class="btn btn-secondary" href="motion/index.html">MOTION 재생하기 ▶</a>
-            </div>
-          </article>
-        </div>
-      </div>
+      <button class="primary" id="bmToggle"></button>
+      <ul class="results" id="bmList"></ul>
     </section>
   </main>
+</div>
 
-  <div id="site-footer-slot"></div>
+<footer id="bottombar">
+  <button class="ib" id="btnPrev" data-i18n-title="prev"><svg><use href="#i-left"/></svg></button>
+  <div class="pager">
+    <input id="pageInput" type="text" inputmode="numeric" autocomplete="off" aria-label="Page number">
+    <span id="pageTotal">/ 0</span>
+  </div>
+  <button class="ib" id="btnNext" data-i18n-title="next"><svg><use href="#i-right"/></svg></button>
+  <div class="progress" aria-live="polite">
+    <div class="bar" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="progressFill"></i></div>
+    <span class="pct"><span class="plabel" data-i18n="progress">읽기 진행률</span> <b id="progressPct">0%</b></span>
+  </div>
+</footer>
 
-  <script src="assets/js/data.js"></script>
-  <script src="assets/js/audio-player.js"></script>
-  <script src="assets/js/layout.js"></script>
-  <script src="assets/js/charts.js"></script>
-  <script>
-    (function () {
-      var d = window.PROJECT_DATA;
-      if (!d) return;
-      var badgeClass = { obs: 'badge-obs', pred: 'badge-pred', sim: 'badge-sim', asm: 'badge-asm' };
+<div id="loading" class="overlay">
+  <div class="box"><div class="spinner"></div><p id="loadingMsg" data-i18n="loading">전자책을 준비하는 중입니다…</p></div>
+</div>
+<div id="errorBox" class="overlay" hidden>
+  <div class="box"><p id="errorMsg"></p><button class="primary" id="errorRetry" data-i18n="retry">다시 시도</button></div>
+</div>
+<div id="resume" class="overlay" hidden>
+  <div class="box">
+    <h2 data-i18n="resumeTitle">이어 읽기</h2>
+    <p id="resumeMsg"></p>
+    <div class="row">
+      <button class="primary" id="resumeYes" data-i18n="resumeYes">이어 읽기</button>
+      <button class="ghost" id="resumeNo" data-i18n="resumeNo">처음부터</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
 
-      var kpiHost = document.getElementById('home-kpi-grid');
-      if (kpiHost) {
-        kpiHost.innerHTML = d.kpis.map(function (k) {
-          return '<article class="kpi-card is-' + k.tone + '">' +
-            '<div class="kpi-top">' +
-              '<span class="kpi-label">' + k.label + '</span>' +
-              '<span class="badge ' + badgeClass[k.badgeType] + '">' + k.badgeText + '</span>' +
-            '</div>' +
-            '<div class="kpi-value">' + k.value + '</div>' +
-            '<p class="kpi-sub">' + k.sub + '</p>' +
-          '</article>';
-        }).join('');
-      }
+<noscript><p style="padding:2rem;color:#fff">이 전자책을 보려면 JavaScript가 필요합니다. / JavaScript is required.</p></noscript>
 
-      var policyHost = document.getElementById('home-policy-grid');
-      if (policyHost) {
-        policyHost.innerHTML = d.policies.slice(0, 6).map(function (p) {
-          return '<article class="policy-card">' +
-            '<div class="policy-top">' +
-              '<span class="policy-id">' + p.id + ' · ' + p.priority + '</span>' +
-              '<span style="font-size:12px;font-weight:700;color:var(--accent-blue)">종합 ROI ' + p.roiTotal + '</span>' +
-            '</div>' +
-            '<h3 style="margin:0;font-size:16.5px;">' + p.name + '</h3>' +
-            '<p style="margin:0;font-size:13.5px;color:var(--text-secondary);line-height:1.6;">' + p.desc + '</p>' +
-            '<div class="policy-meta">' +
-              '<span>단가: <b style="color:var(--text-primary)">' + p.cost + '</b></span>' +
-              '<span>·</span>' +
-              '<span>가정 성공률: ' + p.successMid + '</span>' +
-            '</div>' +
-          '</article>';
-        }).join('');
-      }
-    })();
-  </script>
+<script src="libraries/pdf.min.js"></script>
+<script src="libraries/page-flip.browser.js"></script>
+<script src="assets/js/toc-data.js"></script>
+<script src="assets/js/language.js"></script>
+<script src="assets/js/bookmark.js"></script>
+<script src="assets/js/ebook.js"></script>
+<script src="assets/js/search.js"></script>
+<script src="assets/js/main.js"></script>
 </body>
 </html>

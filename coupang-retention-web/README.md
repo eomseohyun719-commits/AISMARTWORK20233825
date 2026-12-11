@@ -1,62 +1,70 @@
-# 쿠팡 배송기사 이탈 예측 및 맞춤형 리텐션 전략 — 웹 보고 플랫폼
+# 배송기사 이탈 예측 및 맞춤형 리텐션 전략 보고서 — 웹 전자책
 
-대학생 프로젝트 결과를 경영진 보고 플랫폼 형태로 시각화한 **무빌드(Zero-Build) 정적 웹사이트**입니다.  
-GitHub에 업로드한 뒤 Netlify와 연동하거나 폴더를 Netlify에 직접 업로드하여 즉시 배포할 수 있습니다.
+정적 웹사이트(백엔드·로그인 없음)입니다. Netlify/GitHub Pages 등에 폴더 그대로 올리면 동작합니다.
 
----
-
-## 1. 프로젝트 구조
-
-```text
-coupang-retention-web/
-├─ index.html                  # 메인 랜딩페이지 (Hero, 문제제기, 방법론, KPI·차트, 전략, 기대효과)
-├─ analysis/index.html         # 상세 분석 결과 (인터랙티브 차트 4종, 모델 비교, SHAP Top5, MILP 최적화표)
-├─ report/index.html           # 분석 보고서 E-BOOK (PDF.js + StPageFlip, 목차, 썸네일, 검색, 북마크, 한/영)
-├─ motion/index.html           # 1분 Motion Effect 브리핑 (6장면 캔버스 + Web Audio + 한국어 TTS + 스크립트)
-├─ about/index.html            # 프로젝트 안내, 데이터셋 17개 변수 명세, 출처·윤리 원칙
-├─ assets/
-│  ├─ audio/ambient-bg.wav     # 차분한 기업형 앰비언트 배경음악 (프로젝트 오리지널)
-│  ├─ css/                     # tokens.css, global.css, charts.css
-│  ├─ images/cover.png         # 보고서 표지 이미지
-│  └─ js/                      # data.js, layout.js, audio-player.js, charts.js
-├─ netlify.toml                # Netlify 빌드·헤더·리다이렉트 설정 (publish = ".")
-└─ robots.txt
+## 1. 프로젝트 구성
+```
+ebook-project/
+├── index.html                 화면 구조
+├── netlify.toml               Netlify 헤더/리다이렉트 설정
+├── assets/
+│   ├── css/style.css          디자인(네이비·블루 + 오렌지 포인트)
+│   ├── js/
+│   │   ├── main.js            시작 순서, 버튼·단축키·전체 화면·북마크 UI
+│   │   ├── ebook.js           PDF 렌더링, 책장 넘김, 확대/축소, 한국어 단일판
+│   │   ├── search.js          PDF 텍스트 검색·하이라이트
+│   │   ├── bookmark.js        localStorage 저장(북마크·읽던 위치)
+│   │   ├── language.js        한국어 UI 문구
+│   │   └── toc-data.js        목차(제목→페이지 번호) 데이터
+│   ├── images/cover.png       표지(원본 그대로)
+│   └── pdf/original.pdf       한국어 본문 PDF(24쪽)
+└── libraries/                 pdf.js 3.11.174, StPageFlip 2.0.7 (CDN 미사용)
 ```
 
----
-
-## 2. 로컬 실행 방법
-
-PDF.js와 StPageFlip은 브라우저 보안 정책상 `file://`이 아닌 로컬 HTTP 서버에서 실행해야 합니다.
-
-```bash
-cd coupang-retention-web
-python -m http.server 8000
+## 2. 로컬 실행
+브라우저가 `file://`로는 PDF를 읽지 못하므로 간단한 서버가 필요합니다.
 ```
+cd ebook-project
+python3 -m http.server 8000      # 또는: npx serve .
+```
+브라우저에서 http://localhost:8000 접속.
 
-브라우저에서 `http://localhost:8000`으로 접속하세요.
+## 3. Netlify 배포
+- 가장 간단: Netlify → Add new site → **Deploy manually** → `ebook-project` 폴더를 끌어다 놓기.
+- Build command 없음, Publish directory는 `.`(루트). `netlify.toml`에 이미 설정되어 있습니다.
 
----
+## 4. GitHub 연동
+1. 이 폴더 내용을 GitHub 저장소 루트에 업로드(`git init && git add . && git commit && git push`).
+2. Netlify → Add new site → Import from Git → 저장소 선택 → Publish directory `.` → Deploy.
+3. 이후 `main` 브랜치에 push하면 자동 배포됩니다.
 
-## 3. GitHub 업로드 및 Netlify 배포 가이드
+## 5. 파일 교체
+- **표지**: `assets/images/cover.png` 교체(파일명 유지).
+- **본문**: `assets/pdf/original.pdf`(한국어) 교체. 영문판 및 언어 전환 기능은 제거되어 있습니다. 쪽수가 바뀌면 자동 반영됩니다.
+- **목차 연결**: 목차 제목·페이지는 `assets/js/toc-data.js`의 `window.EB_TOC`에 있습니다. 본문을 바꾸면 각 항목의 `p`(PDF 쪽 번호)를 수정하세요.
+- 제목 문구는 `language.js`의 `title`, 색상은 `style.css` 상단 `:root` 변수.
 
-### 방법 A: GitHub 연동 배포 (권장)
-1. GitHub에서 새 저장소(예: `coupang-retention-web`)를 생성합니다.
-2. `coupang-retention-web` 폴더 **내부 파일 전체**를 GitHub 저장소 루트에 업로드(웹 업로드 또는 `git push`)합니다.
-3. [Netlify](https://app.netlify.com/)에 로그인 → **Add new site** → **Import an existing project** → GitHub 선택.
-4. 방금 만든 저장소를 선택합니다.
-5. 설정 확인 (`netlify.toml`이 자동 적용됩니다):
-   - **Build command**: *(비워둠 — 빌드 과정 없음)*
-   - **Publish directory**: `.`
-6. **Deploy site**를 클릭하면 수십 초 내에 공개 URL이 생성됩니다.
+## 6. 사용법 요약
+| 동작 | 방법 |
+|---|---|
+| 넘기기 | 버튼, 마우스 드래그(모서리), ←/→, PageUp/Down, 모바일 스와이프 |
+| 이동 | 하단 쪽 번호 입력 후 Enter, 목차/썸네일 클릭, 진행률 바 클릭, Home/End |
+| 확대 | +/− 버튼, 마우스 휠, 더블클릭, 핀치, 키 `+ - 0`, 확대 후 드래그 이동 |
+| 검색 | 돋보기 또는 `/`, Enter(다음), Shift+Enter(이전) |
+| 북마크 | 리본 아이콘 또는 `b` |
+| 전체 화면 | 아이콘 또는 `f`, 종료 `Esc` (메뉴는 2.6초 후 자동 숨김, 마우스 이동 시 표시) |
 
-### 방법 B: Netlify 수동 드래그 앤 드롭 (가장 빠름)
-1. Netlify → **Add new site** → **Deploy manually** 선택.
-2. `coupang-retention-web` 폴더를 화면에 끌어다 놓으면 즉시 배포됩니다.
+읽던 위치와 북마크는 브라우저 localStorage에 저장됩니다.
 
----
+## 7. 오류가 날 때
+- **"PDF 파일을 불러오지 못했습니다"**: `assets/pdf/` 경로·파일명 확인, 서버로 실행 중인지 확인 후 '다시 시도'.
+- **빈 화면/흰 페이지**: 브라우저 캐시 삭제 후 새로고침. 개발자 도구(F12) 콘솔 확인.
+- **북마크가 저장되지 않음**: 시크릿 모드/저장소 차단 시 현재 탭에서만 유지됩니다(안내 메시지 표시).
+- **검색 결과 없음**: 그림(차트) 속 글자는 이미지라 검색되지 않습니다. 스캔 PDF라면 OCR이 필요합니다.
 
-## 4. 주요 기능 및 정책 안내
+## 8. 공개·다운로드 정책에 대한 안내
+UI에는 다운로드·인쇄 버튼이 없고 우클릭 저장을 막아 두었지만, 이는 일반 사용자를 위한 최소한의 장치일 뿐입니다.
+PDF가 정적 파일로 배포되므로 브라우저 개발자 도구, 화면 캡처, 파일 직접 접근 등으로 복제하는 것까지 **완전히 차단할 수는 없습니다.**
 
-- **데이터 신뢰성**: 모든 수치(`3,000명`, `27.53%`, `위탁 37.51% vs 직고용 20.30%`, `위탁 신입 51.80%`, `Test 상위 10% 적중률 78.33%`, `MILP 최적 예산 1억 5,550만원 / ROI +111.6%`)는 `result.md` 및 `P3_driver_attrition.csv` 기준이며, **관측값 / 모델 예측 / 시뮬레이션 / 비용 가정**을 명확히 구분했습니다.
-- **배경음악 정책**: 페이지 진입 시 자동 재생을 시도하며, 브라우저 정책으로 차단될 경우 우측 하단에 `배경음악 재생` 버튼을 표시합니다. 페이지 이동 시 재생 상태와 음량 설정이 유지되며, `/motion/`에서 프레젠테이션을 재생하면 전역 배경음악은 자동으로 일시 대기합니다.
+## 9. 알려진 제한
+- 본문 PDF의 쪽수에 따라 `assets/js/toc-data.js`의 목차 페이지 번호를 함께 수정해야 합니다.
