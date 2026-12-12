@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko" data-root="../" data-page="about">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>프로젝트 안내 &amp; 데이터 명세 | 쿠팡 배송기사 이탈 예측</title>
+  <meta name="description" content="프로젝트 목적, P3_driver_attrition.csv 17개 변수 명세, 분석 방법론 및 윤리·출처 안내">
+  <meta name="theme-color" content="#080B12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080B12'/%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='none' stroke='%23E31837' stroke-width='2.5'/%3E%3Cpath d='M10 22V10h5.5a4 4 0 0 1 0 8H10' fill='none' stroke='%23F4F6FA' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/global.css">
+</head>
+<body>
+  <div id="site-header-slot"></div>
+
+  <main>
+    <section class="section" style="padding:56px 0 42px;background:linear-gradient(180deg,#0B111C 0%,#080B12 100%);border-top:0;">
+      <div class="container">
+        <div class="eyebrow">About This Project</div>
+        <h1 class="section-title" style="font-size:clamp(28px,4vw,42px);">프로젝트 안내 · 데이터 · 제작 정보</h1>
+        <p class="section-desc" style="max-width:780px;">
+          본 웹사이트는 대학 과제 및 개인 포트폴리오 목적으로 구축된 디지털 경영진 보고 플랫폼입니다. 실제 쿠팡 공식 웹사이트나 공식 발표 자료가 아니며, 쿠팡 상표·색상은 프로젝트 주제 식별 및 설명 범위 내에서만 사용되었습니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:40px;">
+      <div class="container">
+        <div class="grid-3" style="margin-bottom:36px;">
+          <article class="card">
+            <h2 style="margin:0 0 10px;font-size:17px;">데이터 원칙 (4분류)</h2>
+            <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">
+              모든 수치는 <b>관측값(Observed)</b>, <b>모델 예측(Predicted)</b>, <b>What-if 시뮬레이션(Simulated)</b>, <b>비용·효과 가정(Assumed)</b>으로 엄격히 구분해 표기합니다.
+            </p>
+          </article>
+          <article class="card">
+            <h2 style="margin:0 0 10px;font-size:17px;">기술 스택 &amp; 배포</h2>
+            <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">
+              정적 멀티페이지 HTML/CSS/JS, PDF.js 3.11.174, StPageFlip 2.0.7, SVG 인터랙티브 차트, HTML5 Canvas + Web Audio API + Web Speech API(TTS)로 구성되어 GitHub + Netlify에 무빌드 배포됩니다.
+            </p>
+          </article>
+          <article class="card">
+            <h2 style="margin:0 0 10px;font-size:17px;">음원·이미지 출처</h2>
+            <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">
+              배경음악(<code>ambient-bg.wav</code>)과 표지 이미지(<code>cover.png</code>), 보고서 PDF(국·영문)는 외부 저작권 침해 없이 본 프로젝트를 위해 자체 제작·연결되었습니다.
+            </p>
+          </article>
+        </div>
+
+        <h2 style="margin:0 0 14px;font-size:21px;">분석 데이터셋 명세 (<code>P3_driver_attrition.csv</code> · 3,000행 × 17열)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>변수명</th>
+                <th>유형</th>
+                <th>설명 및 관측 요약</th>
+              </tr>
+            </thead>
+            <tbody id="fields-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-slot"></div>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/audio-player.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    (function () {
+      var d = window.PROJECT_DATA;
+      if (!d) return;
+      document.getElementById('fields-table-body').innerHTML = d.datasetFields.map(function (f) {
+        return '<tr><td><code>' + f.field + '</code></td><td><span class="badge badge-obs">' + f.type + '</span></td><td>' + f.desc + '</td></tr>';
+      }).join('');
+    })();
+  </script>
+</body>
+</html>

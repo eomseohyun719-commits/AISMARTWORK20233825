@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ko" data-root="../" data-page="motion">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOTION PRESENTATION | 쿠팡 배송기사 이탈 예측 및 맞춤형 리텐션</title>
+  <meta name="description" content="약 1분 분량의 인터랙티브 장면 선택형 임원 보고 모션 프레젠테이션">
+  <meta name="theme-color" content="#080B12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080B12'/%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='none' stroke='%23E31837' stroke-width='2.5'/%3E%3Cpath d='M10 22V10h5.5a4 4 0 0 1 0 8H10' fill='none' stroke='%23F4F6FA' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/global.css">
+  <style>
+    :root { --b: #4C8DFF; --c: #38BDF8; --r: #E31837; --o: #ff9a3d; --m: #A7B0BF; }
+    .motion-wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+    .motion-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+    .motion-top h1 { margin: 4px 0 0; font-size: clamp(22px, 3vw, 32px); font-weight: 800; letter-spacing: -0.02em; }
+    .motion-top small { color: var(--c); font-weight: 700; letter-spacing: 0.16em; font-size: 11.5px; }
+    .motion-badge-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .state-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--bg-panel); border: 1px solid var(--border-strong); color: var(--text-secondary);
+    }
+    .state-pill.is-playing { border-color: var(--r); color: #fff; background: rgba(227, 24, 55, 0.18); }
+
+    #player {
+      background: #050b1a;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    #view { position: relative; aspect-ratio: 16/9; width: 100%; overflow: hidden; margin: 0 auto; }
+    #stage {
+      position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+      transform-origin: 0 0; overflow: hidden;
+      background: radial-gradient(70% 70% at 50% 40%, #0b1d44, #050b1a 70%, #02050e);
+    }
+    #cv, #hud { position: absolute; inset: 0; }
+    #hud { pointer-events: none; font-size: 24px; color: #8fb4ff; }
+    #hud:before { content: ""; position: absolute; inset: 24px; border: 2px solid #2d8cff30; border-radius: 6px; }
+    #hud > * { position: absolute; }
+    .wm { font-weight: 900; letter-spacing: -0.04em; }
+    .sc { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s; pointer-events: none; }
+    .sc.act { opacity: 1; }
+    .ctr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center; }
+    .top { justify-content: flex-start; padding-top: 90px; gap: 20px; }
+    [data-t] { opacity: 0; transform: translateY(40px); transition: opacity 0.8s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    [data-t].z { transform: scale(0.45); }
+    [data-t].l { transform: translateX(-120px); }
+    [data-t].r { transform: translateX(120px); }
+    [data-t].bar { opacity: 1; transform: scaleY(0); transform-origin: bottom; transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    [data-t].hx { opacity: 1; transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    [data-t].ln { opacity: 1; transform: none; stroke-dasharray: 2400; stroke-dashoffset: 2400; transition: stroke-dashoffset 2.6s ease; }
+    [data-t].on { opacity: 1; transform: none; }
+    [data-t].ln.on { stroke-dashoffset: 0; }
+    .tag { font-size: 34px; letter-spacing: 0.2em; color: var(--c); font-weight: 700; }
+    .h { font-size: 76px; font-weight: 900; }
+    .sub { font-size: 44px; font-weight: 700; }
+    .kp { display: flex; align-items: baseline; gap: 10px; font-weight: 900; }
+    .kp b { font-size: 170px; line-height: 1; text-shadow: 0 0 40px #2d8cff88; }
+    .kp i { font-size: 56px; font-style: normal; }
+    .kp small { font-size: 30px; color: var(--m); margin-left: 16px; }
+    .big {
+      font-size: 360px; font-weight: 900; line-height: 0.95;
+      background: linear-gradient(#fff, #ff9a8a); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 50px #ff5a4daa);
+    }
+    .fn { position: absolute; bottom: 50px; left: 0; right: 0; text-align: center; font-size: 27px; color: #b8c9e8; text-shadow: 0 2px 8px #000; }
+    .mcard { background: linear-gradient(160deg, #0f2552ee, #08142fee); border: 2px solid #2d8cff88; border-radius: 28px; box-shadow: 0 0 50px #2d8cff33; }
+    .row { display: flex; gap: 60px; align-items: flex-end; }
+    .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .v { font-size: 76px; font-weight: 900; }
+    .lb { font-size: 30px; color: #b8c9e8; }
+    .trk { display: flex; gap: 8px; position: relative; margin: 26px 0; }
+    .trk i { flex: 1; height: 44px; background: #16306a; border-radius: 8px; }
+    .hot { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #2d8cff, #35e0ff); border-radius: 8px; box-shadow: 0 0 30px #35e0ff; }
+    .st { text-align: left; margin-top: 10px; }
+    .st b { font-size: 112px; font-weight: 900; line-height: 1; }
+    .st > span { display: block; font-size: 32px; font-weight: 700; color: #b8c9e8; }
+    #fld { position: relative; width: 640px; height: 600px; }
+    #dots { position: absolute; inset: 0; }
+    .dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #4aa3ff; opacity: 0.7; transform: translate(var(--x), var(--y)); transition: transform 1.8s cubic-bezier(0.3, 0.8, 0.2, 1), background 0.6s, box-shadow 0.6s; }
+    #trg.on ~ #dots .k { transform: translate(var(--cx), var(--cy)); background: var(--o); opacity: 1; box-shadow: 0 0 18px var(--r); }
+    .nm { display: flex; align-items: center; gap: 36px; width: 1020px; height: 185px; padding: 0 40px; }
+    .nm b { font-size: 150px; font-weight: 900; line-height: 1; min-width: 410px; text-align: right; white-space: nowrap; }
+    .nm b i { font-size: 0.5em; font-style: normal; margin-left: 6px; }
+    .nm > span { flex: 1; font-size: 42px; font-weight: 700; line-height: 1.3; text-align: left; white-space: nowrap; }
+    .cds { display: flex; gap: 36px; margin-top: 20px; }
+    .cd { width: 560px; height: 640px; padding: 34px 36px; text-align: left; }
+    .cd em { font-style: normal; color: var(--c); font-size: 36px; font-weight: 900; }
+    .cd h3 { font-size: 42px; line-height: 1.25; margin: 6px 0 22px; min-height: 106px; }
+    .ig { height: 250px; display: flex; align-items: flex-end; justify-content: center; gap: 26px; margin-bottom: 18px; }
+    .ig div { width: 120px; border-radius: 10px 10px 0 0; background: linear-gradient(var(--c), var(--b)); text-align: center; font-size: 24px; padding-top: 8px; }
+    .cd li { font-size: 28px; margin: 0 0 10px 26px; color: #d5e3ff; }
+    .rg { width: 250px; height: 250px; border-radius: 50%; border: 3px solid #2d8cff; display: grid; place-items: center; box-shadow: inset 0 0 40px #2d8cff66, 0 0 30px #2d8cff66; }
+    .rg i { width: 160px; height: 160px; border-radius: 50%; border: 3px solid var(--c); display: grid; place-items: center; font-style: normal; }
+    .rg b { width: 70px; height: 70px; border-radius: 50%; background: var(--o); box-shadow: 0 0 30px var(--r); }
+    .wr { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+    .wr p { background: #12327a; border-radius: 14px; padding: 14px 22px; font-size: 32px; font-weight: 700; }
+    .kv { font-weight: 900; line-height: 1.1; }
+    .kv small { display: block; font-size: 34px; color: var(--m); font-weight: 700; }
+
+    #big { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; background: #030712cc; backdrop-filter: blur(4px); }
+    #big[hidden] { display: none; }
+    #bm { font-size: clamp(16px, 2.4vw, 28px); font-weight: 800; }
+    #bb { font-size: clamp(14px, 2vw, 20px); padding: 12px 30px; border-radius: 40px; background: var(--r); border: 1px solid #ff6b81; color: #fff; font-weight: 700; box-shadow: 0 0 30px rgba(227, 24, 55, 0.5); }
+
+    #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px; background: var(--bg-surface); border-top: 1px solid var(--border-subtle); font-size: 13.5px; }
+    #bar button, #bar select { font: inherit; background: var(--bg-panel); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 11px; cursor: pointer; }
+    #bar button:hover { background: var(--bg-elevated); border-color: var(--b); }
+    #pp { background: var(--r) !important; border-color: var(--r) !important; color: #fff; font-weight: 700; min-width: 38px; }
+    #seek { flex: 1 1 180px; accent-color: var(--r); }
+    #vol { width: 76px; accent-color: var(--b); }
+    #tm { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--text-secondary); }
+    #cur { color: var(--c); font-weight: 700; }
+
+    .live-caption {
+      margin-top: 12px;
+      padding: 14px 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--r);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+    .live-caption-tag { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; color: #FF7C8F; text-transform: uppercase; }
+    #liveScript { margin: 0; font-size: 15.5px; font-weight: 600; color: #fff; flex: 1; min-width: 240px; }
+
+    #player:fullscreen, #player.pfs { display: flex; flex-direction: column; justify-content: center; background: #000; border: 0; border-radius: 0; }
+    #player.pfs { position: fixed; inset: 0; z-index: 99; }
+    #player:fullscreen #view, #player.pfs #view { width: min(100vw, calc((100vh - 64px) * 16 / 9)); }
+
+    #sn { display: flex; gap: 8px; margin: 14px 0; }
+    .sb {
+      flex: var(--d) 1 0; min-width: 0; text-align: left; position: relative;
+      padding: 11px 12px 14px; overflow: hidden;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary);
+    }
+    .sb:hover { border-color: var(--border-strong); background: var(--bg-panel); }
+    .sb b { color: var(--c); font-size: 12px; }
+    .sb span { display: block; font-weight: 700; font-size: 13.5px; margin-top: 2px; }
+    .sb em { font-size: 11.5px; color: var(--m); font-style: normal; }
+    .sb u { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--r); width: 0; }
+    .sb.on { border-color: var(--b); box-shadow: 0 0 18px rgba(76, 141, 255, 0.28); background: var(--bg-panel); }
+
+    #sp { position: relative; height: 240px; overflow: auto; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px 16px; }
+    #sp h4 { color: var(--c); font-size: 12.5px; letter-spacing: 0.1em; margin: 12px 0 6px; }
+    #sp p { margin: 2px 0; padding: 7px 10px; border-left: 3px solid transparent; color: var(--text-secondary); cursor: pointer; border-radius: 6px; transition: 0.25s; font-size: 14px; }
+    #sp p:hover { background: rgba(255,255,255,0.04); color: #fff; }
+    #sp p.on { color: #fff; background: rgba(76, 141, 255, 0.16); border-color: var(--r); }
+    #sp time { color: var(--m); font-size: 12px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+    .nt { margin-top: 14px; font-size: 13px; color: var(--m); line-height: 1.6; }
+    #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--bg-panel); border: 1px solid var(--border-strong); color: #fff; padding: 9px 18px; border-radius: 999px; z-index: 120; font-size: 13px; }
+    #toast[hidden] { display: none; }
+
+    @media (max-width: 800px) {
+      .motion-wrap { padding: 18px 14px 48px; }
+      #sn { flex-wrap: wrap; }
+      .sb { flex: 1 1 30%; }
+      #vol { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-header-slot"></div>
+
+  <main class="motion-wrap">
+    <div class="motion-top">
+      <div>
+        <small>MOTION PRESENTATION · SCENE-INTERACTIVE BRIEFING</small>
+        <h1>쿠팡 배송기사 이탈 예측 및 맞춤형 리텐션</h1>
+      </div>
+      <div class="motion-badge-row">
+        <span class="state-pill" id="playStateBadge">대기 중</span>
+        <a class="btn btn-ghost" href="../index.html" style="padding:7px 14px;font-size:13px;">← 메인으로</a>
+      </div>
+    </div>
+
+    <div id="player">
+      <div id="view">
+        <div id="stage">
+          <canvas id="cv" width="1920" height="1080"></canvas>
+          <div id="hud">
+            <span style="left:60px;top:48px">AI × LOGISTICS · RETENTION ANALYTICS</span>
+            <span class="wm" style="right:64px;top:34px;font-size:46px"></span>
+            <span id="hs" style="left:60px;bottom:40px"></span>
+          </div>
+
+          <section class="sc" id="s0">
+            <div class="ctr">
+              <div class="tag" data-t="0.3">3,000 DELIVERY DRIVERS · 6-MONTH RETENTION</div>
+              <div style="display:flex;gap:120px;align-items:baseline">
+                <div class="kp" data-t="0.8"><b class="cn" data-s="0.8" data-to="3000" data-d="1.6" data-f="n"></b><i>명</i><small>분석 대상</small></div>
+                <div class="kp" data-t="2.6"><b class="cn" style="color:#ff9a8a" data-s="2.6" data-to="826" data-d="1.4" data-f="n"></b><i>명 이탈</i></div>
+              </div>
+              <div class="big z" data-t="4.2"><span class="cn" data-s="4.2" data-to="27.5" data-d="1.6" data-f="p"></span>%</div>
+              <div class="sub" data-t="5.2">6개월 이탈률</div>
+            </div>
+            <p class="fn" data-t="6">※ 분석 대상 3,000명 중 6개월 이내 이탈 826명 (보고서 수치)</p>
+          </section>
+
+          <section class="sc" id="s1">
+            <div class="ctr top">
+              <div class="tag" data-t="9.3">이탈의 구조</div>
+              <div class="h" data-t="14.2">위탁 배송기사의 이탈 위험에 주목</div>
+              <div class="row" style="margin-top:10px;align-items:stretch">
+                <div class="mcard row" style="width:820px;height:600px;padding:36px;gap:120px;justify-content:center">
+                  <div class="col">
+                    <div class="v" data-t="11"><span class="cn" data-s="10.8" data-to="37.5" data-d="1.4" data-f="p"></span>%</div>
+                    <div class="bar" data-t="10.4" style="width:200px;height:380px;border-radius:12px 12px 0 0;background:linear-gradient(var(--o),var(--r))"></div>
+                    <div class="lb">위탁 배송기사 이탈률</div>
+                  </div>
+                  <div class="col">
+                    <div class="v" data-t="12.2"><span class="cn" data-s="12" data-to="20.3" data-d="1.4" data-f="p"></span>%</div>
+                    <div class="bar" data-t="11.6" style="width:200px;height:206px;border-radius:12px 12px 0 0;background:linear-gradient(var(--c),var(--b))"></div>
+                    <div class="lb">직고용 배송기사 이탈률</div>
+                  </div>
+                </div>
+                <div class="mcard r" data-t="15.4" style="width:800px;height:600px;padding:40px;text-align:left">
+                  <div class="sub">신입 입사 초기 0~3개월</div>
+                  <div class="trk"><i></i><i></i><i></i><i></i><i></i><i></i><div class="hot hx" data-t="16"></div></div>
+                  <div class="st" data-t="16.6"><b><span class="cn" data-s="16.6" data-to="36.6" data-d="1.2" data-f="p"></span>%</b><span>전체 신입 배송기사의 0~3개월 이탈 비중</span></div>
+                  <div class="st" data-t="17.6"><b style="color:var(--o)"><span class="cn" data-s="17.6" data-to="51.8" data-d="1.2" data-f="p"></span>%</b><span>위탁 신입의 해당 구간 이탈 비중</span></div>
+                </div>
+              </div>
+            </div>
+            <p class="fn" data-t="12.6">※ 고용 형태별 이탈률은 보고서 기준 · 위탁 37.5% / 직고용 20.3%</p>
+          </section>
+
+          <section class="sc" id="s2">
+            <div class="ctr top">
+              <div class="tag" data-t="19.2">AI 이탈 예측</div>
+              <div class="h" data-t="19.4">AI 기반 이탈 위험 예측</div>
+              <div class="row" style="margin-top:10px">
+                <div class="mcard" id="fld" data-t="19.8">
+                  <i id="trg" data-t="23.2"></i>
+                  <div id="dots"></div>
+                  <div class="v" data-t="23.8" style="position:absolute;right:40px;top:30px;font-size:40px;color:var(--o)">TOP 10% · 300명</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:22px">
+                  <div class="mcard nm" data-t="24.2"><b><span class="cn" data-s="24.4" data-to="300" data-d="1.2" data-f="n"></span><i>명</i></b><span>상위 위험군 300명 선별<br>(분석 대상의 상위 10%)</span></div>
+                  <div class="mcard nm" data-t="26.4"><b style="color:var(--c)"><span class="cn" data-s="26.5" data-to="69" data-d="1.2" data-f="p"></span><i>%</i></b><span>교차검증 적중률</span></div>
+                  <div class="mcard nm" data-t="28.4"><b style="color:var(--c)"><span class="cn" data-s="28.5" data-to="78.3" data-d="1.2" data-f="p"></span><i>%</i></b><span>테스트 데이터<br>상위 10% 적중률</span></div>
+                </div>
+              </div>
+            </div>
+            <p class="fn" data-t="28.8">※ 두 적중률은 평가 기준이 다릅니다 (교차검증 / 테스트 데이터 상위 10%)</p>
+          </section>
+
+          <section class="sc" id="s3">
+            <div class="ctr top">
+              <div class="tag" data-t="31.1">맞춤형 리텐션 전략</div>
+              <div class="cds">
+                <div class="mcard cd" data-t="32.2">
+                  <em>1</em><h3>신입 3개월 집중 정착 관리</h3>
+                  <div class="ig"><div style="height:150px">1개월<br>75~80%</div><div style="height:195px">2개월<br>90%</div><div style="height:250px">3개월<br>100%</div></div>
+                  <ul><li>초기 노선 난이도 5.0 이하 권고</li><li>2·4·8·12주차 체크인·멘토링</li></ul>
+                </div>
+                <div class="mcard cd" data-t="36.8">
+                  <em>2</em><h3>AI 고위험군 맞춤 면담</h3>
+                  <div class="ig"><div class="rg"><i><b></b></i></div></div>
+                  <ul><li>고위험군 대상 관리자 면담</li><li>지원 우선 배정</li></ul>
+                </div>
+                <div class="mcard cd" data-t="40.8">
+                  <em>3</em><h3>휴무·근무시간·노선 난이도 개선</h3>
+                  <div class="wr"><p>휴무 ▲ 확대</p><p>근무시간 ▼ 단축</p><p>노선 난이도 ◆ 조정</p></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="sc" id="s4">
+            <svg style="position:absolute;left:0;bottom:0" width="1920" height="420" viewBox="0 0 1920 420">
+              <path class="ln" data-t="48.4" d="M0 400 C400 380 700 330 1000 220 S1600 60 1920 20" fill="none" stroke="#35e0ff" stroke-width="6" style="filter:drop-shadow(0 0 14px #35e0ff)"/>
+            </svg>
+            <div class="ctr top">
+              <div class="tag" data-t="45.2">투자 효과와 경영 성과</div>
+              <div class="row" style="gap:110px;margin-top:70px;align-items:center">
+                <div style="display:flex;flex-direction:column;gap:56px;text-align:left">
+                  <div class="kv" data-t="45.8" style="font-size:84px"><small>최적화 정책 투자</small><span class="cn" data-s="45.8" data-to="15600" data-d="1.8" data-f="w"></span></div>
+                  <div class="kv" data-t="48.5" style="font-size:96px;color:var(--c)"><small>예상 순절감액</small>+<span class="cn" data-s="48.6" data-to="17300" data-d="2.2" data-f="w"></span></div>
+                </div>
+                <div class="kv big z" data-t="51.5" style="font-size:210px;background:linear-gradient(#fff,#6ad2ff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 50px #2d8cffcc)">
+                  <small style="-webkit-text-fill-color:var(--m)">ROI</small><span class="cn" data-s="51.6" data-to="111.6" data-d="2.4" data-f="p"></span>%
+                </div>
+              </div>
+            </div>
+            <p class="fn" data-t="52.5">※ 보고서의 비용 가정 및 최적화 시나리오에 따른 추정치이며, 실제 정책 시행 후 달성된 실적이 아닙니다.</p>
+          </section>
+
+          <section class="sc" id="s5">
+            <div class="ctr">
+              <div class="wm z" data-t="55.2" style="font-size:130px"></div>
+              <div class="h z" data-t="55.8" style="font-size:190px;background:linear-gradient(90deg,#fff,#35e0ff);-webkit-background-clip:text;background-clip:text;color:transparent">예측에서 예방으로</div>
+              <div class="sub" data-t="57.2">배송기사를 지키는 것이 지속 가능한 물류 경쟁력입니다.</div>
+              <div class="lb" data-t="58.2" style="font-size:32px">쿠팡 배송기사 이탈 예측 및 맞춤형 리텐션</div>
+            </div>
+            <p class="fn" data-t="58.6">개인 포트폴리오 분석 프로젝트입니다. 쿠팡의 공식 제작물 또는 공식 보증이 아닙니다.</p>
+          </section>
+        </div>
+
+        <div id="big">
+          <div id="bm">임원 보고 인터랙티브 모션 브리핑</div>
+          <button id="bb" type="button">▶ 시작하기</button>
+        </div>
+      </div>
+
+      <div id="bar">
+        <button id="pp" type="button" aria-label="재생/일시정지">▶</button>
+        <button id="stop" type="button" aria-label="종료">■ 종료</button>
+        <button id="rs" type="button" aria-label="처음부터">↺ 처음부터</button>
+        <span id="tm">00:00 / 01:00</span>
+        <input id="seek" type="range" min="0" max="60" step="0.01" value="0" aria-label="진행률">
+        <span id="cur">SCENE 01 · 이탈의 경고</span>
+        <button id="mu" type="button" aria-label="음소거">🔊</button>
+        <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="음량">
+        <select id="rt" aria-label="배속"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select>
+        <button id="nv" type="button" aria-pressed="true">🎙 내레이션 ON</button>
+        <select id="vs" aria-label="내레이션 음성"></select>
+        <button id="fs" type="button" aria-label="전체 화면">⛶</button>
+      </div>
+    </div>
+
+    <div class="live-caption" aria-live="polite">
+      <span class="live-caption-tag" id="liveTag">SCENE 01</span>
+      <p id="liveScript">배송 현장을 움직이는 핵심은 사람입니다.</p>
+    </div>
+
+    <nav id="sn" aria-label="장면 선택"></nav>
+    <div id="sp" aria-live="off" aria-label="전체 스크립트"></div>
+
+    <p class="nt">
+      ※ 본 영상은 보고서의 분석 결과와 가정에 기반한 포트폴리오 프로젝트입니다. 투자액·순절감액·ROI는 비용 가정과 정책 시뮬레이션에 따른 추정치이며 실제 달성 성과가 아닙니다.
+      단축키: 스페이스 재생/정지 · 1~6 장면 · ←→ 5초 이동 · M 음소거 · F 전체 화면 · 모션 재생 시 상단 전역 배경음악은 자동으로 일시 대기합니다.
+    </p>
+    <div id="toast" hidden></div>
+  </main>
+
+  <div id="site-footer-slot"></div>
+
+  <script src="../assets/js/audio-player.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+  (function () {
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    let D = 60;
+    const S = [[0,9,'이탈의 경고'],[9,19,'이탈의 구조'],[19,31,'AI 이탈 예측'],[31,45,'맞춤형 리텐션'],[45,55,'투자 효과'],[55,60,'지속 가능한 물류']];
+    const L = [
+      [0,'배송 현장을 움직이는 핵심은 사람입니다.'],
+      [2.2,'분석 대상 배송기사 3,000명 가운데 826명이 6개월 이내 이탈했으며, 이탈률은 27.5%에 달했습니다.'],
+      [6.6,'이제 중요한 질문은 누가, 왜 떠나는가입니다.'],
+      [9,'이탈은 모든 배송기사에게 동일하게 나타나지 않았습니다.'],
+      [12,'위탁 배송기사의 이탈률은 37.5%로 직고용 배송기사의 20.3%보다 높았습니다.'],
+      [16,'특히 입사 초기 정착 과정에 집중적인 관리가 필요합니다.'],
+      [19,'AI 예측 모델은 이탈 가능성이 높은 배송기사를 사전에 선별하도록 설계했습니다.'],
+      [23,'상위 위험군 10%, 즉 300명을 집중 관리 대상으로 선정했으며, 교차검증 기준 적중률은 69.0%였습니다.'],
+      [28,'이는 위험군을 선별해 관리 자원을 집중할 수 있는 근거를 제공합니다.'],
+      [31,'해결책은 하나가 아닙니다.'],
+      [32.2,'신입 배송기사에게는 첫 3개월 동안 단계적인 업무 적응과 멘토링을 제공하고,'],
+      [36.8,'AI가 선별한 고위험군에는 관리자 면담과 맞춤 지원을 집중합니다.'],
+      [40.8,'동시에 휴무, 근무시간, 노선 난이도 등 현장 근무환경을 개선합니다.'],
+      [45,'보고서의 비용 가정과 정책 시뮬레이션을 적용한 최적화 시나리오에서는'],
+      [48,'1억 5,600만 원의 정책 투자로 약 1억 7,300만 원의 순절감 효과와 111.6%의 ROI를 추정했습니다.'],
+      [52,'제한된 자원을 이탈 위험이 높은 곳에 집중하는 것이 핵심입니다.'],
+      [55,'이탈이 발생한 뒤 대응하는 방식에서, 데이터를 통해 미리 예측하고 예방하는 방식으로.'],
+      [58,'배송기사를 지키는 것이 지속 가능한 물류 경쟁력입니다.']
+    ];
+
+    const NR = 1.5, OA = [...L.map(l => l[0]), 60], NA = [0];
+    L.forEach((l, k) => NA.push(NA[k] + l[1].length / (6.5 * NR) + .6 + (S.some(q => q[0] === OA[k + 1]) ? .5 : 0) + (k === L.length - 1 ? .8 : 0)));
+    const mp = x => {
+      if (x >= 60) return NA[NA.length - 1];
+      for (let i = 0; i < OA.length - 1; i++) if (x <= OA[i + 1]) return NA[i] + (x - OA[i]) * (NA[i + 1] - NA[i]) / (OA[i + 1] - OA[i]);
+      return NA[NA.length - 1];
+    };
+    $$('[data-t]').forEach(e => e.dataset.t = mp(+e.dataset.t));
+    $$('.cn').forEach(e => { const a = +e.dataset.s, d = +e.dataset.d; e.dataset.s = mp(a); e.dataset.d = mp(a + d) - mp(a); });
+    S.forEach(q => { q[0] = mp(q[0]); q[1] = mp(q[1]); });
+    L.forEach(l => l[0] = mp(l[0]));
+    D = NA[NA.length - 1];
+    $('#seek').max = D;
+
+    const A1 = S[1][0], A3 = S[3][0], A4 = S[4][0], A5 = S[5][0], T59 = mp(59);
+    const f2 = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+    const F = {
+      n: v => Math.round(v).toLocaleString('ko-KR'),
+      p: v => v.toFixed(1),
+      w: v => { v = Math.round(v / 100) * 100; if (!v) return '0원'; const e = Math.floor(v / 1e4), r = v % 1e4; return (e ? e + '억 ' : '') + (r ? r.toLocaleString('ko-KR') + '만 ' : '') + '원'; }
+    };
+
+    let t = 0, playing = false, ended = false, rate = 1, last = 0, vol = .7, muted = false, dirty = 1, uscr = 0, ai = -1, li = -1, NV = true, VS = null, spk = -1, bt = 0, spDone = true, tok = 0, hold = 0;
+    const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
+
+    $$('.wm').forEach(e => e.innerHTML = [...'coupang'].map((c, i) => `<span style="color:${['#e4002b','#f7941d','#ffc20e','#7ac143','#1e90ff','#8a5cff','#e4002b'][i]}">${c}</span>`).join(''));
+    const sn = $('#sn'), sp = $('#sp');
+    S.forEach((s, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sb';
+      b.style.setProperty('--d', s[1] - s[0]);
+      b.innerHTML = `<b>0${k + 1}</b><span>${s[2]}</span><em>${f2(s[0])}~${f2(s[1])}</em><u></u>`;
+      b.onclick = () => { uscr = 0; seek(s[0]); play(); };
+      sn.append(b);
+    });
+
+    L.forEach(l => {
+      const k = S.findIndex(s => s[0] === l[0]);
+      if (k >= 0) sp.insertAdjacentHTML('beforeend', `<h4>SCENE 0${k + 1} · ${S[k][2]}</h4>`);
+      const p = document.createElement('p');
+      p.tabIndex = 0;
+      p.innerHTML = `<time>${f2(l[0])}</time>${l[1]}`;
+      const go = () => { uscr = 0; seek(l[0]); play(); };
+      p.onclick = go;
+      p.onkeydown = e => { if (e.key === 'Enter') go(); };
+      sp.append(p);
+    });
+
+    ['wheel', 'touchmove', 'pointerdown'].forEach(ev => sp.addEventListener(ev, () => uscr = performance.now() + 4000, { passive: true }));
+    for (let i = 0; i < 150; i++) {
+      const d = document.createElement('i');
+      d.className = 'dot' + (i < 15 ? ' k' : '');
+      d.style.cssText = `--x:${30 + rnd(i + 300) * 570}px;--y:${30 + rnd(i + 700) * 540}px;--cx:${500 + (rnd(i + 1000) - .5) * 180}px;--cy:${220 + (rnd(i + 1300) - .5) * 170}px`;
+      $('#dots').append(d);
+    }
+
+    const els = $$('[data-t]'), cns = $$('.cn'), SC = $$('.sc'), SB = $$('.sb'), P = $$('#sp p');
+    const g = $('#cv').getContext('2d'), lite = matchMedia('(max-width:700px),(prefers-reduced-motion:reduce)').matches, N = lite ? 26 : 64;
+    const nd = [...Array(N)].map((_, i) => ({ x: rnd(i * 3 + 1) * 1920, y: rnd(i * 3 + 2) * 1080, p: rnd(i * 3 + 3) * 6.28 }));
+
+    function bg(t, i) {
+      g.clearRect(0, 0, 1920, 1080);
+      g.strokeStyle = 'rgba(53,140,255,.07)'; g.lineWidth = 1; g.beginPath();
+      for (let x = 0; x < 1920; x += 96) { g.moveTo(x, 0); g.lineTo(x, 1080); }
+      for (let y = 0; y < 1080; y += 96) { g.moveTo(0, y); g.lineTo(1920, y); }
+      g.stroke();
+      const q = nd.map(n => [n.x + Math.sin(t * .4 + n.p) * 40, n.y + Math.cos(t * .3 + n.p) * 40]);
+      for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
+        const d = Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]);
+        if (d < 260) { g.strokeStyle = `rgba(53,224,255,${.2 * (1 - d / 260)})`; g.beginPath(); g.moveTo(q[a][0], q[a][1]); g.lineTo(q[b][0], q[b][1]); g.stroke(); }
+      }
+      g.fillStyle = 'rgba(120,200,255,.8)';
+      q.forEach(p => { g.beginPath(); g.arc(p[0], p[1], 3, 0, 6.28); g.fill(); });
+      g.globalAlpha = [1, .3, .3, .8, .7, 1][i];
+      for (let k = 0; k < 10; k++) {
+        const w = 150 + rnd(k + 9) * 110, h = 110 + rnd(k + 20) * 150, x = k * 205;
+        g.fillStyle = '#0a1a3e'; g.fillRect(x, 990 - h, w, h); g.fillStyle = 'rgba(255,196,80,.55)';
+        for (let r = 0; r < h / 46 | 0; r++) for (let c = 0; c < w / 40 | 0; c++) if (rnd(k * 50 + r * 7 + c + (t * .3 | 0)) > .55) g.fillRect(x + 14 + c * 40, 990 - h + 14 + r * 46, 16, 18);
+      }
+      g.fillStyle = '#040b1c'; g.fillRect(0, 990, 1920, 90);
+      g.fillStyle = 'rgba(53,140,255,.5)';
+      for (let x = -((t * 160) % 120); x < 1920; x += 120) g.fillRect(x, 1040, 60, 4);
+      const tx = ((t * 150) % 2400) - 320;
+      g.fillStyle = '#14336e'; g.fillRect(tx, 925, 200, 80); g.fillRect(tx + 200, 955, 64, 50);
+      g.fillStyle = '#ffd23f'; g.fillRect(tx + 258, 978, 10, 10);
+      g.fillStyle = 'rgba(255,210,63,.18)'; g.beginPath(); g.moveTo(tx + 268, 983); g.lineTo(tx + 520, 940); g.lineTo(tx + 520, 1030); g.fill();
+      g.fillStyle = '#02060f'; [30, 150, 230].forEach(o => { g.beginPath(); g.arc(tx + o, 1008, 17, 0, 6.28); g.fill(); });
+      g.globalAlpha = 1;
+    }
+
+    function setStateBadge(label, isPlaying) {
+      const b = $('#playStateBadge');
+      if (!b) return;
+      b.textContent = label;
+      b.classList.toggle('is-playing', !!isPlaying);
+    }
+
+    function render() {
+      const i = t >= D ? 5 : S.findIndex(s => t < s[1]);
+      els.forEach(e => e.classList.toggle('on', t >= +e.dataset.t));
+      cns.forEach(e => {
+        const p = Math.min(1, Math.max(0, (t - e.dataset.s) / e.dataset.d));
+        e.textContent = F[e.dataset.f](e.dataset.to * (1 - Math.pow(1 - p, 3)));
+      });
+      if (i !== ai) {
+        ai = i;
+        SC.forEach((e, k) => e.classList.toggle('act', k === i));
+        SB.forEach((e, k) => { e.classList.toggle('on', k === i); k === i ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current'); });
+        $('#cur').textContent = `SCENE 0${i + 1} · ${S[i][2]}`;
+        $('#hs').textContent = `SCENE 0${i + 1} / 06 · ${S[i][2]}`;
+        $('#liveTag').textContent = `SCENE 0${i + 1} · ${S[i][2]}`;
+      }
+      SB.forEach((b, k) => b.lastChild.style.width = Math.min(100, Math.max(0, (t - S[k][0]) / (S[k][1] - S[k][0]) * 100)) + '%');
+      $('#seek').value = t;
+      $('#tm').textContent = f2(t) + ' / ' + f2(D);
+      let j = 0;
+      L.forEach((l, k) => { if (t >= l[0]) j = k; });
+      if (j !== li) {
+        li = j;
+        P.forEach((p, k) => p.classList.toggle('on', k === j));
+        $('#liveScript').textContent = L[j][1];
+        if (performance.now() > uscr) {
+          const p = P[j];
+          sp.scrollTo({ top: p.offsetTop - sp.clientHeight / 2 + p.offsetHeight / 2, behavior: 'smooth' });
+        }
+      }
+      bg(bt, i);
+    }
+
+    const showBig = (m, b) => { $('#bm').textContent = m; $('#bb').textContent = b; $('#big').hidden = false; };
+    const fail = () => { playing = false; $('#pp').textContent = '▶'; setStateBadge('오류 발생', false); showBig('재생 중 오류가 발생했습니다.', '↻ 다시 시도'); };
+
+    function loop(n) {
+      try {
+        if (playing) {
+          const dt = Math.min(.1, (n - last) / 1000);
+          bt += dt;
+          let nt = t + dt * rate;
+          if (NV && VS && SS && spk >= 0 && !spDone) {
+            const B = spk + 1 < L.length ? L[spk + 1][0] : D;
+            if (nt >= B) { nt = B - .001; hold += dt; if (hold > 6) { spDone = true; toast('내레이션 응답이 없어 영상만 계속 재생합니다.'); } }
+          }
+          t = nt; last = n;
+          if (t >= D) {
+            t = D; playing = false; ended = true;
+            $('#pp').textContent = '▶';
+            setStateBadge('종료됨', false);
+            if (window.CR_AUDIO) window.CR_AUDIO.resumeAfterPresentation();
+            showBig('재생 완료', '↺ 처음부터 다시 보기');
+          }
+          dirty = 1;
+        }
+        if (dirty) { render(); dirty = 0; }
+      } catch (e) { fail(); }
+      requestAnimationFrame(loop);
+    }
+
+    let AC, MG, NB, ns = 0;
+    const BASS = [55, 55, 43.65, 49], PEN = [220, 261.6, 329.6, 392, 440];
+    const toast = m => { const e = $('#toast'); e.textContent = m; e.hidden = false; setTimeout(() => e.hidden = true, 3500); };
+    const setV = () => { if (MG) MG.gain.value = muted ? 0 : vol * (NV && VS ? .45 : 1); };
+
+    function initA() {
+      if (AC) return;
+      try {
+        AC = new (window.AudioContext || window.webkitAudioContext)();
+        MG = AC.createGain(); MG.connect(AC.destination);
+        NB = AC.createBuffer(1, 4410, AC.sampleRate);
+        const d = NB.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        setV();
+      } catch (e) { AC = null; toast('음악을 재생할 수 없습니다. 영상은 계속 재생됩니다.'); }
+    }
+    function osc(ty, f, w, d, v, f2) {
+      const o = AC.createOscillator(), a = AC.createGain();
+      o.type = ty; o.frequency.setValueAtTime(f, w);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, w + d);
+      a.gain.setValueAtTime(v, w); a.gain.exponentialRampToValueAtTime(.001, w + d);
+      o.connect(a); a.connect(MG); o.start(w); o.stop(w + d + .05);
+    }
+    function hat(w, v) {
+      const s = AC.createBufferSource(), h = AC.createBiquadFilter(), a = AC.createGain();
+      s.buffer = NB; h.type = 'highpass'; h.frequency.value = 7000;
+      a.gain.setValueAtTime(v, w); a.gain.exponentialRampToValueAtTime(.001, w + .05);
+      s.connect(h); h.connect(a); a.connect(MG); s.start(w);
+    }
+    function step(n, w) {
+      const x = n * .25, b = n % 2 === 0, bar = BASS[(n >> 3) & 3];
+      if (x < A1) { if (n % 4 === 0) osc('sine', 110, w, .35, .5, 40); if (n % 8 === 0) osc('sawtooth', bar, w, 1.8, .1); }
+      else if (x < A5) {
+        if (b) osc('sine', 120, w, .25, .55, 42); else hat(w, x >= A4 ? .12 + (x - A4) / (A5 - A4) * .2 : .1);
+        if (b || x >= A4) osc('sawtooth', bar * 2, w, .22, .1);
+        if (x >= A3) osc('triangle', PEN[(n * 3) % 5] * (x >= A4 ? 2 : 1), w, .2, .06);
+      } else {
+        if (b) osc('sine', 130, w, .25, .65, 40);
+        if (n === Math.round(A5 / .25)) [220, 277.2, 329.6, 440].forEach(f => osc('sawtooth', f, w, 1.4, .1));
+        if (n === Math.round(T59 / .25)) [220, 277.2, 329.6, 440, 659.2].forEach(f => osc('sawtooth', f, w, 1.2, .09));
+      }
+    }
+    setInterval(() => {
+      if (!AC || !playing) return;
+      const lim = t + .3 * rate;
+      while (ns * .25 < lim && ns * .25 < D) { step(ns, AC.currentTime + Math.max(0, (ns * .25 - t) / rate)); ns++; }
+    }, 50);
+
+    const SS = window.speechSynthesis;
+    let VO = [];
+    const best = () => {
+      for (const r of [/sunhi.*natural|natural.*sunhi/i, /sunhi|선히/i, /yuna|유나/i, /google.*(한국어|korean)/i, /heami|해미/i, /seoyeon|서연/i]) {
+        const v = VO.find(x => r.test(x.name));
+        if (v) return v;
+      }
+      return VO.find(x => !/injoon|인준|minsu|민수/i.test(x.name)) || VO[0];
+    };
+    function loadV() {
+      VO = SS.getVoices().filter(v => /^ko/i.test(v.lang));
+      const s = $('#vs');
+      if (!VO.length) { s.hidden = true; return; }
+      s.hidden = false;
+      s.innerHTML = VO.map((v, i) => `<option value="${i}">${v.name}</option>`).join('');
+      VS = (VS && VO.find(v => v.name === VS.name)) || best();
+      s.value = VO.indexOf(VS);
+      setV();
+    }
+    if (SS) { loadV(); SS.onvoiceschanged = loadV; }
+    else { NV = false; $('#nv').textContent = '🎙 내레이션 사용 불가'; $('#vs').hidden = true; }
+
+    function say(j, fl) {
+      if (fl) SS.cancel();
+      const my = ++tok; spDone = true;
+      if (!NV || !VS) return;
+      spDone = false; hold = 0;
+      const l = L[j];
+      const u = new SpeechSynthesisUtterance(l[1].replace(/ROI/g, '알오아이').replace(/AI/g, '에이아이'));
+      u.voice = VS; u.lang = VS.lang; u.rate = Math.min(2, NR * rate); u.pitch = 1; u.volume = muted ? 0 : Math.min(1, vol + .3);
+      u.onend = u.onerror = () => { if (tok === my) spDone = true; };
+      SS.speak(u);
+    }
+    setInterval(() => {
+      if (!playing || !NV || !SS) return;
+      let j = 0;
+      L.forEach((l, k) => { if (t >= l[0]) j = k; });
+      if (j !== spk) { const fl = spk < 0; spk = j; say(j, fl); }
+    }, 80);
+
+    $('#vs').onchange = e => { VS = VO[+e.target.value]; spk = -1; };
+    $('#nv').onclick = () => {
+      if (!SS || !VO.length) { toast('이 기기에서 사용할 수 있는 한국어 음성이 없습니다.'); return; }
+      NV = !NV;
+      $('#nv').textContent = NV ? '🎙 내레이션 ON' : '🎙 내레이션 OFF';
+      $('#nv').setAttribute('aria-pressed', NV);
+      if (!NV) SS.cancel();
+      spk = -1; setV();
+    };
+
+    function play() {
+      if (window.CR_AUDIO) window.CR_AUDIO.pauseForPresentation();
+      initA(); spk = -1;
+      if (NV && !VS) toast('한국어 음성을 찾을 수 없어 내레이션 없이 재생합니다.');
+      if (AC && AC.state === 'suspended') AC.resume();
+      if (ended || t >= D) t = 0;
+      ended = false; playing = true; last = performance.now(); ns = Math.ceil(t / .25);
+      $('#big').hidden = true; $('#pp').textContent = '❚❚';
+      setStateBadge('재생 중', true);
+      dirty = 1;
+    }
+
+    function pause() {
+      playing = false; $('#pp').textContent = '▶';
+      if (AC) AC.suspend();
+      if (SS) SS.cancel();
+      setStateBadge(ended ? '종료됨' : '일시정지', false);
+      if (window.CR_AUDIO) window.CR_AUDIO.resumeAfterPresentation();
+    }
+
+    function seek(x, r = 1) {
+      if (r) spk = -1;
+      t = Math.max(0, Math.min(D, x));
+      ended = false; ns = Math.ceil(t / .25);
+      $('#big').hidden = true; dirty = 1;
+    }
+
+    const toggle = () => playing ? pause() : play();
+    $('#pp').onclick = toggle;
+    $('#bb').onclick = play;
+    $('#stop').onclick = () => {
+      ended = true; pause(); dirty = 1;
+      showBig('재생이 종료되었습니다.', '▶ 처음부터 다시 재생');
+    };
+    $('#rs').onclick = () => { t = 0; ended = false; uscr = 0; play(); };
+    $('#seek').oninput = e => seek(+e.target.value, 0);
+    $('#rt').onchange = e => rate = +e.target.value;
+    $('#vol').oninput = e => { vol = +e.target.value; muted = vol === 0; $('#mu').textContent = muted ? '🔇' : '🔊'; setV(); };
+    const mute = () => { muted = !muted; $('#mu').textContent = muted ? '🔇' : '🔊'; setV(); };
+    $('#mu').onclick = mute;
+    const fs = () => {
+      const p = $('#player');
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (p.classList.contains('pfs')) p.classList.remove('pfs');
+      else if (p.requestFullscreen) p.requestFullscreen().catch(() => p.classList.add('pfs'));
+      else p.classList.add('pfs');
+    };
+    $('#fs').onclick = fs;
+
+    addEventListener('keydown', e => {
+      const n = e.target.tagName, k = e.key;
+      if (/INPUT|SELECT/.test(n)) return;
+      if (n === 'BUTTON' && (k === ' ' || k === 'Enter')) return;
+      if (k === ' ' || k === 'k') { e.preventDefault(); toggle(); }
+      else if (/^[1-6]$/.test(k)) { uscr = 0; seek(S[k - 1][0]); play(); }
+      else if (k === 'ArrowRight') seek(t + 5);
+      else if (k === 'ArrowLeft') seek(t - 5);
+      else if (k === 'm') mute();
+      else if (k === 'f') fs();
+    });
+    addEventListener('error', fail);
+    new ResizeObserver(() => { $('#stage').style.transform = `scale(${$('#view').clientWidth / 1920})`; }).observe($('#view'));
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
