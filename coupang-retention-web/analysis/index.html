@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko" data-root="../" data-page="analysis">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>상세 분석 결과 &amp; KPI | 쿠팡 배송기사 이탈 예측 프로젝트</title>
+  <meta name="description" content="P3_driver_attrition.csv 기반 통계 검정, 모델 성능 비교, 공정성 점검, 상위 10% 위험군 프로파일, MILP 예산 최적화 상세 결과">
+  <meta name="theme-color" content="#080B12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080B12'/%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='none' stroke='%23E31837' stroke-width='2.5'/%3E%3Cpath d='M10 22V10h5.5a4 4 0 0 1 0 8H10' fill='none' stroke='%23F4F6FA' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/global.css">
+  <link rel="stylesheet" href="../assets/css/charts.css">
+</head>
+<body>
+  <div id="site-header-slot"></div>
+
+  <main>
+    <section class="section" style="padding:56px 0 42px;background:linear-gradient(180deg,#0B111C 0%,#080B12 100%);border-top:0;">
+      <div class="container">
+        <div class="eyebrow">Detailed Analytics Report</div>
+        <h1 class="section-title" style="font-size:clamp(28px,4vw,42px);">정량 분석 결과 및 모델·최적화 상세</h1>
+        <p class="section-desc" style="max-width:780px;">
+          단일 데이터 소스(<code>result.md</code>)에서 확인된 관측 통계, 4개 머신러닝 모델 비교, 공정성 검증, 상위 위험군 맞춤 처방 예시, 예산별 MILP 최적화 해를 한눈에 탐색할 수 있습니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:40px;">
+      <div class="container">
+        <div class="kpi-grid" id="analysis-kpi-grid" style="margin-bottom:32px;"></div>
+        <div class="charts-grid">
+          <div class="chart-card" id="chart-attrition"></div>
+          <div class="chart-card" id="chart-factors"></div>
+          <div class="chart-card" id="chart-whatif"></div>
+          <div class="chart-card" id="chart-budget"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Comparison -->
+    <section class="section section-alt reveal">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Model Benchmark &amp; Calibration</div>
+          <h2 class="section-title">머신러닝 예측 모델 비교 및 선정 근거</h2>
+          <p class="section-desc">
+            5-Fold 교차검증(n=2,400)과 테스트셋(n=600)에서 <b>상위 10% 적중률(Precision@10% &amp; Lift)</b>을 최우선 기준으로 평가했습니다. <code>LogReg(balanced)</code>로 위험 순위를 정렬하고, 절대 확률 해석 및 What-if 민감도는 보정 확률(<code>LogReg default</code>)을 병행해 왜곡을 방지했습니다.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>모델명</th>
+                <th>평가셋</th>
+                <th class="num">Top-10% Precision</th>
+                <th class="num">Top-10% Lift</th>
+                <th class="num">ROC-AUC</th>
+                <th class="num">PR-AUC</th>
+                <th class="num">F1-score</th>
+              </tr>
+            </thead>
+            <tbody id="model-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="notice" style="margin-top:18px;">
+          <strong>심슨의 역설(Simpson's Paradox) 주의:</strong> 전체 단순 평균에서는 월 소득의 이탈/재직 차이가 유의하지 않아 보이나(p=0.1403), 고용형태별로 층화하면 <b>위탁</b>(재직 367.59만 vs 이탈 360.88만)과 <b>직고용</b>(재직 358.32만 vs 이탈 355.26만) 내부 모두에서 이탈자 소득이 더 낮게 나타납니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Drivers Sample -->
+    <section class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">OOF Top 10% High-Risk Profiles</div>
+          <h2 class="section-title">고위험 상위 기사 개인별 SHAP 요인 및 맞춤 처방 예시</h2>
+          <p class="section-desc">
+            전체 3,000명에 대한 5-Fold Out-of-Fold(OOF) 예측으로 선별한 상위 300명(실제 이탈 207명, 적중률 69.00%) 중 최상위 5명의 선형 SHAP 위험요인과 추천 정책 조합 예시입니다.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">순위</th>
+                <th>기사 ID</th>
+                <th>고용형태</th>
+                <th class="num">근속(월)</th>
+                <th class="num">위험점수(OOF)</th>
+                <th class="num">보정확률</th>
+                <th>개인별 핵심 위험요인 Top 3 (선형 SHAP)</th>
+                <th>추천 정책 조합</th>
+                <th class="num">예상비용</th>
+              </tr>
+            </thead>
+            <tbody id="drivers-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Budget Optimization Table -->
+    <section class="section section-alt reveal">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">MILP Budget Optimization</div>
+          <h2 class="section-title">예산 구간별 정수계획법(MILP) 최적화 비교</h2>
+          <p class="section-desc">
+            이탈 1인당 직접비(채용 120만 + 교육 100만 = 220만원)와 확장 간접손실(공석 150만 + 적응기 생산성 130만 = 280만원, 합계 500만원)을 분리 산정한 경제성 분석 결과입니다.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>예산 시나리오</th>
+                <th class="num">실집행 비용</th>
+                <th class="num">예상 방지 인원</th>
+                <th class="num">직접비 순절감 (ROI)</th>
+                <th class="num">종합 순절감 (ROI)</th>
+                <th>주요 배정 정책 구성</th>
+              </tr>
+            </thead>
+            <tbody id="budget-table-body"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;">
+          <a class="btn btn-primary" href="../report/index.html">전체 보고서 E-BOOK 읽기 →</a>
+          <a class="btn btn-secondary" href="../motion/index.html">1분 Motion 브리핑 보기 ▶</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-slot"></div>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/audio-player.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/charts.js"></script>
+  <script>
+    (function () {
+      var d = window.PROJECT_DATA;
+      if (!d) return;
+      var badgeClass = { obs: 'badge-obs', pred: 'badge-pred', sim: 'badge-sim', asm: 'badge-asm' };
+
+      document.getElementById('analysis-kpi-grid').innerHTML = d.kpis.map(function (k) {
+        return '<article class="kpi-card is-' + k.tone + '">' +
+          '<div class="kpi-top"><span class="kpi-label">' + k.label + '</span><span class="badge ' + badgeClass[k.badgeType] + '">' + k.badgeText + '</span></div>' +
+          '<div class="kpi-value">' + k.value + '</div><p class="kpi-sub">' + k.sub + '</p></article>';
+      }).join('');
+
+      document.getElementById('model-table-body').innerHTML = d.modelsComparison.map(function (m) {
+        return '<tr class="' + (m.highlight ? 'row-highlight' : '') + '">' +
+          '<td><b>' + m.name + '</b></td><td>' + m.set + '</td>' +
+          '<td class="num"><b>' + m.p10 + '</b></td><td class="num">' + m.lift + '</td>' +
+          '<td class="num">' + m.roc + '</td><td class="num">' + m.pr + '</td><td class="num">' + m.f1 + '</td></tr>';
+      }).join('');
+
+      document.getElementById('drivers-table-body').innerHTML = d.topDriversSample.map(function (r) {
+        return '<tr><td class="num">' + r.rank + '</td><td><code>' + r.id + '</code></td><td>' + r.type + '</td>' +
+          '<td class="num">' + r.tenure + '</td><td class="num"><b>' + r.score + '</b></td><td class="num">' + r.prob + '</td>' +
+          '<td>' + r.factors + '</td><td>' + r.rec + '</td><td class="num">' + r.cost + '</td></tr>';
+      }).join('');
+
+      document.getElementById('budget-table-body').innerHTML = d.budgetOptimization.map(function (b) {
+        return '<tr class="' + (b.highlight ? 'row-highlight' : '') + '">' +
+          '<td><b>' + b.label + '</b></td>' +
+          '<td class="num">' + b.cost.toLocaleString('ko-KR') + '만원</td>' +
+          '<td class="num">' + b.prevented.toFixed(2) + '명</td>' +
+          '<td class="num">' + (b.netDirect >= 0 ? '+' : '') + b.netDirect.toLocaleString('ko-KR') + '만 (' + (b.roiDirect >= 0 ? '+' : '') + b.roiDirect.toFixed(1) + '%)</td>' +
+          '<td class="num"><b>+' + b.netTotal.toLocaleString('ko-KR') + '만 (+' + b.roiTotal.toFixed(1) + '%)</b></td>' +
+          '<td>' + b.mix + '</td></tr>';
+      }).join('');
+    })();
+  </script>
+</body>
+</html>
