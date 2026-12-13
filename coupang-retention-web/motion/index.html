@@ -396,7 +396,8 @@
 
     let t = 0, playing = false, ended = false, rate = 1, last = 0, vol = .7, muted = false, dirty = 1, uscr = 0, ai = -1, li = -1, NV = true, VS = null, spk = -1, bt = 0, spDone = true, tok = 0, hold = 0;
     const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
-
+const isMobile = matchMedia('(max-width: 800px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
+if (isMobile) { rate = 0.75; $('#rt').value = '0.75'; }
     $$('.wm').forEach(e => e.innerHTML = [...'coupang'].map((c, i) => `<span style="color:${['#e4002b','#f7941d','#ffc20e','#7ac143','#1e90ff','#8a5cff','#e4002b'][i]}">${c}</span>`).join(''));
     const sn = $('#sn'), sp = $('#sp');
     S.forEach((s, k) => {
