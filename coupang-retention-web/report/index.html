@@ -264,18 +264,45 @@ body.toc-open #tocBackdrop { opacity: 1; pointer-events: auto; }
   color: #fff; font-weight: 700; outline: none;
 }
 #pageNum:focus { border-color: #38bdf8; }
-.prog-wrap { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: 6px; }
+.prog-wrap { position: relative; flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: 6px; }
 .prog-bar {
   flex: 1; height: 7px; border-radius: 99px;
   background: rgba(255,255,255,0.14);
   cursor: pointer; position: relative;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+  transition: height 0.15s ease;
 }
+/* 눈에 보이는 바는 얇게, 클릭 가능한 영역은 위아래로 넓게 */
+.prog-bar::after { content: ""; position: absolute; left: -4px; right: -4px; top: -13px; bottom: -13px; }
+.prog-bar:hover, .prog-bar.scrub { height: 10px; }
 .prog-bar i {
   display: block; height: 100%; width: 0%;
   border-radius: 99px;
   background: linear-gradient(90deg, #38bdf8, #2563eb);
   transition: width 0.25s ease;
 }
+.prog-ghost {
+  position: absolute; left: 0; top: 0; height: 100%; width: 0;
+  border-radius: 99px; background: rgba(255,255,255,0.24);
+  pointer-events: none; opacity: 0; transition: opacity 0.12s;
+}
+.prog-thumb {
+  position: absolute; top: 50%; left: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(56,189,248,0.45);
+  pointer-events: none; opacity: 0; transition: opacity 0.12s;
+}
+.prog-tip {
+  position: absolute; bottom: 20px; left: 0; transform: translateX(-50%);
+  background: #0b1530; border: 1px solid var(--bar-line); color: #fff;
+  font-size: 12px; padding: 5px 10px; border-radius: 8px; white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  pointer-events: none; opacity: 0; transition: opacity 0.12s; z-index: 50;
+}
+.prog-tip b { color: #fbbf24; font-variant-numeric: tabular-nums; }
+.prog-tip small { margin-left: 7px; color: var(--ui-muted); font-size: 11.5px; display: inline-block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.prog-bar:hover .prog-ghost, .prog-bar.scrub .prog-ghost,
+.prog-bar:hover .prog-thumb, .prog-bar.scrub .prog-thumb,
+.prog-bar:hover .prog-tip, .prog-bar.scrub .prog-tip { opacity: 1; }
 .prog-txt { font-size: 12.5px; color: var(--ui-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .prog-txt b { color: #fff; }
 
@@ -533,7 +560,7 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
     <svg viewBox="0 0 24 24"><path d="m6 6 6 6-6 6M18 6v12"/></svg>
   </button>
   <div class="prog-wrap">
-    <div class="prog-bar" id="progTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progFill"></i></div>
+    <div class="prog-bar" id="progTrack" role="slider" aria-label="진행률 (클릭하거나 끌어서 해당 쪽으로 이동)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progFill"></i><span class="prog-ghost" id="progGhost"></span><span class="prog-thumb" id="progThumb"></span><span class="prog-tip" id="progTip"></span></div>
     <span class="prog-txt"><span class="prog-label">진행률</span> <b id="progPct">0%</b></span>
   </div>
 </footer>
@@ -1070,6 +1097,7 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
   var PAPER_W = 794, PAPER_H = 1123, RATIO = PAPER_H / PAPER_W;
   var TOTAL = 23;
   var MIN_Z = 0.75, MAX_Z = 2.00, STEP_Z = 0.25;
+  var FILL_MAX = 2.6, FILL_TARGET = 0.99;   /* 쪽 채움: 최대 확대 배율 / 목표 채움 비율 */
   var KEY_POS = 'cr_ebook_html_pos_v1';
   var KEY_BM = 'cr_ebook_html_bm_v1';
 
@@ -1080,24 +1108,57 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
     pageNodes.push(store.querySelector('[data-p="' + i + '"]').cloneNode(true));
   }
 
-  /* ---------- Pre-measure & fit overflowing pg-body safely before StPageFlip mounts ---------- */
-  (function prefitPages() {
+  /* ---------- Pre-measure & fit pages (이미지·폰트 로딩을 기다린 뒤 정확히 측정) ---------- */
+  var ready = false;
+  function prefitPages() {
     var sandbox = document.createElement('div');
     sandbox.style.cssText = 'position:fixed;left:-99999px;top:0;width:794px;height:1123px;visibility:hidden;pointer-events:none;';
     document.body.appendChild(sandbox);
+    var guard = function (p) {
+      return Promise.race([p, new Promise(function (r) { setTimeout(r, 4000); })]);
+    };
+    var chain = guard((document.fonts && document.fonts.ready) || Promise.resolve());
     pageNodes.forEach(function (pn) {
-      sandbox.appendChild(pn);
-      var body = pn.querySelector('.pg-body');
-      if (body && body.clientHeight > 0 && body.scrollHeight > body.clientHeight + 2) {
-        var ratio = Math.max(0.76, body.clientHeight / body.scrollHeight);
-        body.style.transformOrigin = 'top left';
-        body.style.transform = 'scale(' + ratio.toFixed(4) + ')';
-        body.style.width = (100 / ratio).toFixed(3) + '%';
-      }
-      sandbox.removeChild(pn);
+      chain = chain.then(function () {
+        sandbox.appendChild(pn);
+        var imgs = Array.prototype.slice.call(pn.querySelectorAll('img'));
+        return guard(Promise.all(imgs.map(function (im) {
+          return im.decode ? im.decode().catch(function () {}) : null;
+        })));
+      }).then(function () {
+        var body = pn.querySelector('.pg-body');
+        if (body && body.clientHeight > 0 && body.scrollHeight > body.clientHeight + 2) {
+          var ratio = Math.max(0.76, body.clientHeight / body.scrollHeight);
+          body.style.transformOrigin = 'top left';
+          body.style.transform = 'scale(' + ratio.toFixed(4) + ')';
+          body.style.width = (100 / ratio).toFixed(3) + '%';
+        } else if (body && body.clientHeight > 0) {
+          /* 본문이 쪽보다 짧으면 남는 높이만큼 글자·표·그림을 함께 키워 쪽을 꽉 채운다 */
+          var avail = body.clientHeight;
+          var lo = 1, hi = FILL_MAX, best = 1;
+          body.style.flex = 'none';
+          body.style.minHeight = '0';
+          for (var it = 0; it < 14; it++) {
+            var mid = (lo + hi) / 2;
+            body.style.width = (100 / mid).toFixed(3) + '%';
+            body.style.height = 'auto';
+            if (body.offsetHeight * mid <= avail * FILL_TARGET) { best = mid; lo = mid; } else { hi = mid; }
+          }
+          if (best > 1.02) {
+            body.style.transformOrigin = 'top left';
+            body.style.transform = 'scale(' + best.toFixed(4) + ')';
+            body.style.width = (100 / best).toFixed(3) + '%';
+            body.style.height = (avail / best).toFixed(2) + 'px';
+            body.style.marginBottom = (avail - avail / best).toFixed(2) + 'px';
+          } else {
+            body.style.flex = ''; body.style.minHeight = ''; body.style.width = ''; body.style.height = '';
+          }
+        }
+        sandbox.removeChild(pn);
+      });
     });
-    document.body.removeChild(sandbox);
-  })();
+    return chain.then(function () { document.body.removeChild(sandbox); });
+  }
 
   var S = {
     flip: null,
@@ -1216,7 +1277,7 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
   }
 
   function scaleSheets() {
-    var s = S.base.pw / PAPER_W;
+    var s = (S.base.pw * S.zoom) / PAPER_W;   /* 확대 배율을 반영해야 종이와 내용이 함께 커진다 */
     document.querySelectorAll('#book .sheet').forEach(function (sh) {
       sh.style.transform = 'scale(' + s.toFixed(5) + ')';
     });
@@ -1322,6 +1383,7 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
 
   var relayoutTimer = null;
   function relayout() {
+    if (!ready) return;
     clearTimeout(relayoutTimer);
     relayoutTimer = setTimeout(function () {
       var b = calcBase();
@@ -1382,6 +1444,7 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
     $('progFill').style.width = pct + '%';
     $('progPct').textContent = pct + '%';
     $('progTrack').setAttribute('aria-valuenow', pct);
+    $('progTrack').setAttribute('aria-valuetext', R + '쪽 / 전체 ' + TOTAL + '쪽');
 
     var shift = 0;
     if (!S.single && L === 1) shift = -25;
@@ -1477,9 +1540,19 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
   }
 
   /* ---------- Zoom (75% - 200%) & Drag Pan ---------- */
-  function setZoom(z) {
-    S.zoom = Math.max(MIN_Z, Math.min(MAX_Z, Math.round(z * 100) / 100));
-    if (S.zoom <= 1) { S.panX = 0; S.panY = 0; }
+  function setZoom(z, ax, ay) {
+    /* ax, ay: 확대 기준점(스테이지 중앙 기준 px). 생략하면 중앙을 기준으로 확대 */
+    var old = S.zoom;
+    var nz = Math.max(MIN_Z, Math.min(MAX_Z, Math.round(z * 100) / 100));
+    if (nz === old) return;
+    S.zoom = nz;
+    if (nz <= 1) { S.panX = 0; S.panY = 0; }
+    else {
+      ax = ax || 0; ay = ay || 0;
+      var k = nz / old;
+      S.panX = ax - (ax - S.panX) * k;
+      S.panY = ay - (ay - S.panY) * k;
+    }
     applyBoxSize();
   }
 
@@ -1487,24 +1560,49 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
     var shield = $('shield'), drag = null;
     shield.addEventListener('pointerdown', function (e) {
       try { shield.setPointerCapture(e.pointerId); } catch (x) {}
-      drag = { x0: e.clientX, y0: e.clientY, px: S.panX, py: S.panY };
+      drag = { x0: e.clientX, y0: e.clientY, px: S.panX, py: S.panY, moved: false };
       shield.classList.add('grab');
     });
     shield.addEventListener('pointermove', function (e) {
       if (!drag) return;
-      S.panX = drag.px + (e.clientX - drag.x0);
-      S.panY = drag.py + (e.clientY - drag.y0);
+      var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      drag.moved = true;
+      S.panX = drag.px + dx;
+      S.panY = drag.py + dy;
       applyBoxSize();
     });
     function endPan() { drag = null; shield.classList.remove('grab'); }
-    shield.addEventListener('pointerup', endPan);
+    shield.addEventListener('pointerup', function (e) {
+      var d = drag; endPan();
+      /* 끌지 않고 클릭만 했다면 아래쪽 버튼(목차 바로가기 등)으로 클릭을 전달 */
+      if (d && !d.moved) {
+        shield.style.pointerEvents = 'none';
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        shield.style.pointerEvents = '';
+        var t = el && el.closest ? el.closest('a,button') : null;
+        if (t) t.click();
+      }
+    });
     shield.addEventListener('pointercancel', endPan);
 
     $('stage').addEventListener('wheel', function (e) {
-      if (!e.ctrlKey && S.zoom <= 1.001) return;
-      e.preventDefault();
+      var dx = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
       var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      setZoom(S.zoom * Math.exp(-dy * 0.0014));
+      if (e.ctrlKey || e.metaKey) {
+        /* Ctrl(⌘) + 휠 / 트랙패드 핀치: 커서 위치를 기준으로 확대·축소 */
+        e.preventDefault();
+        var r = $('stage').getBoundingClientRect();
+        setZoom(S.zoom * Math.exp(-dy * 0.0035),
+                e.clientX - (r.left + r.width / 2),
+                e.clientY - (r.top + r.height / 2));
+      } else if (S.zoom > 1.001) {
+        /* 확대 상태에서 일반 휠: 확대/축소가 아니라 화면 이동 */
+        e.preventDefault();
+        S.panX -= (e.shiftKey && !dx) ? dy : dx;
+        S.panY -= (e.shiftKey && !dx) ? 0 : dy;
+        applyBoxSize();
+      }
     }, { passive: false });
   })();
 
@@ -1624,11 +1722,46 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
     goToPage(n);
   });
 
-  $('progTrack').addEventListener('click', function (e) {
-    var r = this.getBoundingClientRect();
-    var f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-    goToPage(Math.max(1, Math.round(f * TOTAL)));
-  });
+  (function initProgressScrub() {
+    var track = $('progTrack'), ghost = $('progGhost'), thumb = $('progThumb'), tip = $('progTip');
+    var dragging = false, target = 1;
+
+    function pageAt(e) {
+      var r = track.getBoundingClientRect();
+      var f = Math.min(1, Math.max(0, (e.clientX - r.left) / (r.width || 1)));
+      return Math.min(TOTAL, Math.floor(f * TOTAL) + 1);   /* 채워지는 구간과 동일한 기준 */
+    }
+    function preview(e) {
+      var r = track.getBoundingClientRect();
+      var p = pageAt(e);
+      target = p;
+      var x = (p / TOTAL) * r.width;
+      ghost.style.width = x + 'px';
+      thumb.style.left = x + 'px';
+      var half = 80;
+      tip.style.left = Math.min(Math.max(x, half), Math.max(half, r.width - half)) + 'px';
+      tip.innerHTML = '<b>' + p + '쪽</b><small>' + sectionTitleFor(p) + '</small>';
+    }
+    track.addEventListener('pointerenter', preview);
+    track.addEventListener('pointermove', preview);
+    track.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      try { track.setPointerCapture(e.pointerId); } catch (x) {}
+      track.classList.add('scrub');
+      preview(e);
+    });
+    track.addEventListener('pointerup', function (e) {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('scrub');
+      preview(e);
+      goToPage(target);
+    });
+    track.addEventListener('pointercancel', function () {
+      dragging = false;
+      track.classList.remove('scrub');
+    });
+  })();
 
   /* ---------- Keyboard Shortcuts ---------- */
   document.addEventListener('keydown', function (e) {
@@ -1658,15 +1791,19 @@ body.fs-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100vw; height:
   window.addEventListener('orientationchange', relayout);
 
   /* ---------- Boot (Immediate open at last read page or Page 1 cover) ---------- */
+  function boot() {
+    ready = true;
+    var savedPage = loadPosition();
+    buildBook(savedPage - 1);
+    if (savedPage > 1) {
+      toast('이전에 읽던 ' + savedPage + '쪽(' + sectionTitleFor(savedPage) + ')에서 이어 봅니다.', '표지(1쪽)', function () {
+        goToPage(1);
+      }, 4500);
+    }
+  }
   loadBookmarks();
   buildToc();
-  var savedPage = loadPosition();
-  buildBook(savedPage - 1);
-  if (savedPage > 1) {
-    toast('이전에 읽던 ' + savedPage + '쪽(' + sectionTitleFor(savedPage) + ')에서 이어 봅니다.', '표지(1쪽)', function () {
-      goToPage(1);
-    }, 4500);
-  }
+  prefitPages().then(boot, boot);
 })();
 </script>
 </body>
