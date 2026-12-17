@@ -396,8 +396,7 @@
 
     let t = 0, playing = false, ended = false, rate = 1, last = 0, vol = .7, muted = false, dirty = 1, uscr = 0, ai = -1, li = -1, NV = true, VS = null, spk = -1, bt = 0, spDone = true, tok = 0, hold = 0;
     const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
-const isMobile = matchMedia('(max-width: 800px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
-if (isMobile) { rate = 0.75; $('#rt').value = '0.75'; }
+
     $$('.wm').forEach(e => e.innerHTML = [...'coupang'].map((c, i) => `<span style="color:${['#e4002b','#f7941d','#ffc20e','#7ac143','#1e90ff','#8a5cff','#e4002b'][i]}">${c}</span>`).join(''));
     const sn = $('#sn'), sp = $('#sp');
     S.forEach((s, k) => {
@@ -512,10 +511,6 @@ if (isMobile) { rate = 0.75; $('#rt').value = '0.75'; }
           const dt = Math.min(.1, (n - last) / 1000);
           bt += dt;
           let nt = t + dt * rate;
-          if (NV && VS && SS && spk >= 0 && !spDone) {
-            const B = spk + 1 < L.length ? L[spk + 1][0] : D;
-            if (nt >= B) { nt = B - .001; hold += dt; if (hold > 6) { spDone = true; toast('내레이션 응답이 없어 영상만 계속 재생합니다.'); } }
-          }
           t = nt; last = n;
           if (t >= D) {
             t = D; playing = false; ended = true;
@@ -591,7 +586,11 @@ if (isMobile) { rate = 0.75; $('#rt').value = '0.75'; }
     function loadV() {
       VO = SS.getVoices().filter(v => /^ko/i.test(v.lang));
       const s = $('#vs');
-      if (!VO.length) { s.hidden = true; return; }
+      if (!VO.length) {
+        s.hidden = true;
+        VS = null; // Use the device's default voice with lang='ko-KR' if available.
+        return;
+      }
       s.hidden = false;
       s.innerHTML = VO.map((v, i) => `<option value="${i}">${v.name}</option>`).join('');
       VS = (VS && VO.find(v => v.name === VS.name)) || best();
@@ -602,15 +601,27 @@ if (isMobile) { rate = 0.75; $('#rt').value = '0.75'; }
     else { NV = false; $('#nv').textContent = '🎙 내레이션 사용 불가'; $('#vs').hidden = true; }
 
     function say(j, fl) {
-      if (fl) SS.cancel();
-      const my = ++tok; spDone = true;
-      if (!NV || !VS) return;
-      spDone = false; hold = 0;
-      const l = L[j];
-      const u = new SpeechSynthesisUtterance(l[1].replace(/ROI/g, '알오아이').replace(/AI/g, '에이아이'));
-      u.voice = VS; u.lang = VS.lang; u.rate = Math.min(2, NR * rate); u.pitch = 1; u.volume = muted ? 0 : Math.min(1, vol + .3);
-      u.onend = u.onerror = () => { if (tok === my) spDone = true; };
-      SS.speak(u);
+      if (!NV || !SS) return;
+      try {
+        if (fl) SS.cancel();
+        // iOS Safari may leave the speech queue paused after an interruption.
+        SS.resume();
+        const my = ++tok;
+        spDone = false; hold = 0;
+        const l = L[j];
+        const u = new SpeechSynthesisUtterance(l[1].replace(/ROI/g, '알오아이').replace(/AI/g, '에이아이'));
+        if (VS) u.voice = VS;
+        u.lang = (VS && VS.lang) || 'ko-KR';
+        u.rate = Math.min(2, NR * rate);
+        u.pitch = 1;
+        u.volume = muted ? 0 : Math.min(1, vol + .3);
+        u.onend = () => { if (tok === my) spDone = true; };
+        u.onerror = () => { if (tok === my) spDone = true; };
+        SS.speak(u);
+      } catch (e) {
+        spDone = true;
+        toast('내레이션을 시작하지 못했습니다. 영상은 계속 재생됩니다.');
+      }
     }
     setInterval(() => {
       if (!playing || !NV || !SS) return;
@@ -621,7 +632,7 @@ if (isMobile) { rate = 0.75; $('#rt').value = '0.75'; }
 
     $('#vs').onchange = e => { VS = VO[+e.target.value]; spk = -1; };
     $('#nv').onclick = () => {
-      if (!SS || !VO.length) { toast('이 기기에서 사용할 수 있는 한국어 음성이 없습니다.'); return; }
+      if (!SS) { toast('이 브라우저에서는 음성 합성을 사용할 수 없습니다.'); return; }
       NV = !NV;
       $('#nv').textContent = NV ? '🎙 내레이션 ON' : '🎙 내레이션 OFF';
       $('#nv').setAttribute('aria-pressed', NV);
@@ -631,11 +642,16 @@ if (isMobile) { rate = 0.75; $('#rt').value = '0.75'; }
 
     function play() {
       if (window.CR_AUDIO) window.CR_AUDIO.pauseForPresentation();
-      initA(); spk = -1;
-      if (NV && !VS) toast('한국어 음성을 찾을 수 없어 내레이션 없이 재생합니다.');
+      initA();
       if (AC && AC.state === 'suspended') AC.resume();
       if (ended || t >= D) t = 0;
       ended = false; playing = true; last = performance.now(); ns = Math.ceil(t / .25);
+      // Start the first utterance directly from the user's tap/click.
+      // This is important because iOS Safari can reject speech started later by a timer.
+      let j = 0;
+      L.forEach((l, k) => { if (t >= l[0]) j = k; });
+      spk = j;
+      if (NV && SS) say(j, true);
       $('#big').hidden = true; $('#pp').textContent = '❚❚';
       setStateBadge('재생 중', true);
       dirty = 1;
